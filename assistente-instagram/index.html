@@ -172,9 +172,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
       <span class="edit">Editar</span>
     </summary>
     <div class="profile-body">
-      <div class="field"><label for="p-handle">@ do perfil</label><input type="text" id="p-handle" placeholder="@padariadabia"></div>
-      <div class="field"><label for="p-nicho">Nicho / assunto</label><input type="text" id="p-nicho" placeholder="Padaria artesanal de bairro"></div>
-      <div class="field"><label for="p-publico">Público</label><input type="text" id="p-publico" placeholder="Moradores da região, 25–45 anos"></div>
+      <div class="field"><label for="p-handle">@ do perfil</label><input type="text" id="p-handle" placeholder="@alfabetizacaodigitall"></div>
+      <div class="field"><label for="p-nicho">Nicho / assunto</label><input type="text" id="p-nicho" placeholder="Alfabetização digital"></div>
+      <div class="field"><label for="p-publico">Público</label><input type="text" id="p-publico" placeholder="Ex.: adultos e idosos aprendendo a usar celular e internet"></div>
       <div class="field"><label for="p-tom">Tom de voz</label>
         <select id="p-tom">
           <option>Próximo e descontraído</option>
@@ -184,7 +184,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
           <option>Educativo e acolhedor</option>
         </select>
       </div>
-      <div class="field full"><label for="p-extra">Evitar ou sempre incluir</label><input type="text" id="p-extra" placeholder="Ex.: sem gírias; sempre assinar com 🥖; não usar 'imperdível'"></div>
+      <div class="field full"><label for="p-extra">Evitar ou sempre incluir</label><input type="text" id="p-extra" placeholder="Ex.: linguagem simples, sem termos técnicos; explicar passo a passo"></div>
       <p class="hint muted full">Fica salvo só neste navegador e entra em todos os pedidos.</p>
     </div>
   </details>
@@ -204,7 +204,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
         <form class="panel" id="f-legenda">
           <h2>Legenda</h2>
           <div class="field"><label for="l-tema">Sobre o que é o post?</label>
-            <textarea id="l-tema" placeholder="Foto do pão de fermentação natural saindo do forno às 7h"></textarea></div>
+            <textarea id="l-tema" placeholder="Dica de como identificar um golpe pelo WhatsApp"></textarea></div>
           <div class="field" id="l-img-field" hidden>
             <label for="l-img">Foto do post (opcional)</label>
             <input type="file" id="l-img" accept="image/*">
@@ -240,9 +240,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
         <form class="panel" id="f-hashtags">
           <h2>Hashtags</h2>
           <div class="field"><label for="h-tema">Tema do post</label>
-            <textarea id="h-tema" placeholder="Pão de fermentação natural, café da manhã"></textarea></div>
+            <textarea id="h-tema" placeholder="Segurança no celular, golpes pelo WhatsApp"></textarea></div>
           <div class="field"><label for="h-local">Cidade ou bairro (opcional)</label>
-            <input type="text" id="h-local" placeholder="Porto Alegre"></div>
+            <input type="text" id="h-local" placeholder="Sua cidade"></div>
           <p class="hint muted">O Instagram aceita até 30 hashtags por post. Toque nas sugestões para montar o seu conjunto.</p>
           <div class="actions"><button class="btn primary" type="submit">Sugerir hashtags</button></div>
         </form>
@@ -254,7 +254,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
         <form class="panel" id="f-calendario">
           <h2>Calendário da semana</h2>
           <div class="field"><label for="c-foco">Foco da semana</label>
-            <textarea id="c-foco" placeholder="Lançamento do panetone de fermentação natural; Dia do Pão (16/10)"></textarea></div>
+            <textarea id="c-foco" placeholder="Semana da segurança digital: senhas, golpes e privacidade"></textarea></div>
           <div class="field"><span class="label">Posts por semana</span>
             <div class="seg">
               <input type="radio" name="c-freq" id="cf3" value="3"><label for="cf3">3</label>
@@ -278,14 +278,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
         <form class="panel" id="f-responder">
           <h2>Responder</h2>
           <div class="field"><label for="re-msg">Cole o comentário ou a mensagem</label>
-            <textarea id="re-msg" placeholder="Vocês entregam no Menino Deus? Quanto custa o pão de 1kg?"></textarea></div>
+            <textarea id="re-msg" placeholder="Vocês têm curso para idosos? Minha mãe não sabe nem mandar áudio"></textarea></div>
           <div class="field"><span class="label">Onde</span>
             <div class="seg">
               <input type="radio" name="re-onde" id="rw1" value="comentário público no post" checked><label for="rw1">Comentário</label>
               <input type="radio" name="re-onde" id="rw2" value="mensagem direta (DM)"><label for="rw2">DM</label>
             </div></div>
           <div class="field"><label for="re-info">Informação útil para a resposta (opcional)</label>
-            <input type="text" id="re-info" placeholder="Entrega por R$ 8 até 5 km; pão de 1kg custa R$ 32"></div>
+            <input type="text" id="re-info" placeholder="Ex.: inscrições pelo link da bio; aulas às terças"></div>
           <div class="actions"><button class="btn primary" type="submit">Sugerir respostas</button></div>
         </form>
         <div class="results" id="r-responder"></div>
@@ -296,9 +296,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
         <form class="panel" id="f-bio">
           <h2>Bio do perfil</h2>
           <div class="field"><label for="b-oferta">O que você oferece ou faz?</label>
-            <textarea id="b-oferta" placeholder="Pães de fermentação natural feitos todo dia, encomendas e café no balcão"></textarea></div>
+            <textarea id="b-oferta" placeholder="Dicas simples para usar celular, internet e redes sociais com segurança"></textarea></div>
           <div class="field"><label for="b-cta">Para onde o link leva?</label>
-            <input type="text" id="b-cta" placeholder="WhatsApp para encomendas"></div>
+            <input type="text" id="b-cta" placeholder="Ex.: inscrições, WhatsApp, materiais gratuitos"></div>
           <p class="hint muted">A bio do Instagram tem limite de 150 caracteres.</p>
           <div class="actions"><button class="btn primary" type="submit">Criar bios</button></div>
         </form>
@@ -324,8 +324,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
   /* ---------- perfil ---------- */
   const PF = ["handle", "nicho", "publico", "tom", "extra"];
   const profile = store.get("profile", null);
+  const DEFAULTS = { handle: "@alfabetizacaodigitall", nicho: "Alfabetização digital" };
   if (profile) PF.forEach((k) => { if (profile[k] != null) $("#p-" + k).value = profile[k]; });
-  else $("#profile").open = true;
+  Object.entries(DEFAULTS).forEach(([k, v]) => { if (!$("#p-" + k).value.trim()) $("#p-" + k).value = v; });
+  if (!profile || !profile.publico) $("#profile").open = true;
   function readProfile() { const p = {}; PF.forEach((k) => (p[k] = $("#p-" + k).value.trim())); return p; }
   function paintProfile() {
     const p = readProfile();
@@ -576,39 +578,39 @@ Responda só com JSON: {"bios":[{"texto":"...","porque":"..."}]}`;
   /* ---------- exemplos iniciais (marcados) ---------- */
   renderLegenda($("#r-legenda"), {
     legendas: [
-      { estilo: "Gancho sensorial", texto: "Se você passou na nossa rua às 7h, já sabe: esse cheiro é dele. 🥖\n\nNosso pão de fermentação natural leva 36 horas entre massa-mãe, descanso e forno. Casca que estala, miolo úmido.\n\nVocê come com manteiga ou com azeite? Conta aqui embaixo." },
-      { estilo: "Bastidores", texto: "Ninguém vê, mas a fornada de hoje começou anteontem.\n\nA massa-mãe foi alimentada na terça, a massa descansou a noite toda e às 6h30 entrou no forno. Paciência é o ingrediente que não vai na etiqueta.\n\nSalve para lembrar de passar aqui amanhã cedo." },
-      { estilo: "Direto ao ponto", texto: "Pão de fermentação natural saindo agora. Reserve o seu pelo link da bio e retire até as 10h. 🥖" },
+      { estilo: "Gancho com pergunta", texto: "Chegou mensagem de um número novo dizendo que é seu filho pedindo dinheiro? Pare antes de responder. 📱\n\nO golpe do \"troquei de número\" é um dos mais comuns no WhatsApp. Antes de qualquer Pix, ligue para o número antigo da pessoa ou faça uma pergunta que só ela saberia responder.\n\nVocê já recebeu uma mensagem assim? Conta aqui nos comentários." },
+      { estilo: "Passo a passo", texto: "3 passos para não cair no golpe do WhatsApp:\n\n1. Desconfie de pedido de dinheiro com pressa.\n2. Ligue para a pessoa no número que você já tinha.\n3. Nunca passe códigos que chegam por SMS.\n\nSalve este post e mande para alguém da família." },
+      { estilo: "Direto ao ponto", texto: "Pedido de Pix urgente por mensagem? Ligue antes de pagar. Sempre. 🔒" },
     ],
-    hashtags: ["#paodefermentacaonatural", "#fermentacaonatural", "#padariaartesanal", "#sourdough", "#paocaseiro", "#cafedamanha", "#levain", "#padaria"],
+    hashtags: ["#alfabetizacaodigital", "#inclusaodigital", "#segurancadigital", "#golpenowhatsapp", "#dicasdecelular", "#educacaodigital", "#tecnologiaparatodos", "#idososconectados"],
   }, true);
   renderHashtags($("#r-hashtags"), {
     grupos: [
-      { nome: "Amplas", descricao: "Alto alcance, muita concorrência. Use poucas.", tags: ["#pao", "#cafedamanha", "#padaria", "#foodporn", "#gastronomia"] },
-      { nome: "De nicho", descricao: "Quem segue já se interessa pelo assunto.", tags: ["#fermentacaonatural", "#sourdough", "#levain", "#padariaartesanal", "#paodefermentacaonatural"] },
-      { nome: "Específicas", descricao: "Menos alcance, público mais certeiro.", tags: ["#massamae", "#paoitaliano", "#paodelevain", "#fornadadodia"] },
+      { nome: "Amplas", descricao: "Alto alcance, muita concorrência. Use poucas.", tags: ["#tecnologia", "#educacao", "#internet", "#celular", "#dicas"] },
+      { nome: "De nicho", descricao: "Quem segue já se interessa pelo assunto.", tags: ["#alfabetizacaodigital", "#inclusaodigital", "#educacaodigital", "#letramentodigital", "#segurancadigital"] },
+      { nome: "Específicas", descricao: "Menos alcance, público mais certeiro.", tags: ["#idososconectados", "#golpenowhatsapp", "#dicasdecelular", "#tecnologiaparaidosos"] },
     ],
   }, true);
   renderCalendario($("#r-calendario"), {
     dias: [
-      { dia: "Segunda", formato: "Reels", ideia: "Timelapse da massa crescendo durante a noite.", gancho: "Isso aqui levou 12 horas.", horario: "19h" },
-      { dia: "Terça", formato: "Carrossel", ideia: "5 diferenças entre pão de fermento biológico e de fermentação natural.", gancho: "Você sabe o que está comendo?", horario: "12h" },
-      { dia: "Quarta", formato: "Stories", ideia: "Enquete: qual sabor de pão especial fazer no sábado.", gancho: "Vocês escolhem a fornada.", horario: "8h" },
-      { dia: "Sexta", formato: "Reels", ideia: "O som da casca estalando ao cortar o pão.", gancho: "Aumenta o volume.", horario: "18h" },
-      { dia: "Sábado", formato: "Carrossel", ideia: "Fotos dos clientes no balcão + chamada para encomendas.", gancho: "Sábado de manhã tem cara.", horario: "9h" },
+      { dia: "Segunda", formato: "Reels", ideia: "Como criar uma senha forte e fácil de lembrar, em 30 segundos.", gancho: "Sua senha é 123456? Então assiste isso.", horario: "19h" },
+      { dia: "Terça", formato: "Carrossel", ideia: "5 sinais de que uma mensagem é golpe.", gancho: "Desconfie quando aparecer isto.", horario: "12h" },
+      { dia: "Quarta", formato: "Stories", ideia: "Enquete: qual dificuldade com o celular vocês querem aprender a resolver?", gancho: "Vocês escolhem a próxima aula.", horario: "10h" },
+      { dia: "Sexta", formato: "Reels", ideia: "Passo a passo para ativar a verificação em duas etapas no WhatsApp.", gancho: "Um minuto para proteger sua conta.", horario: "18h" },
+      { dia: "Sábado", formato: "Carrossel", ideia: "Depoimento de um aluno que aprendeu a fazer videochamada com os netos.", gancho: "Ele nunca tinha feito uma videochamada.", horario: "9h" },
     ],
   }, true);
   renderRespostas($("#r-responder"), {
     respostas: [
-      { estilo: "Curta", texto: "Entregamos sim! Te chamei na DM com os valores. 😊" },
-      { estilo: "Calorosa", texto: "Que bom que você quer provar! Entregamos no Menino Deus, sim. Te mandei os detalhes por mensagem." },
-      { estilo: "Leva para a DM", texto: "Oi! Vou te passar preço e horários de entrega por mensagem, tá? Já já te respondo lá." },
+      { estilo: "Curta", texto: "Temos sim! Te chamei na DM com os detalhes. 😊" },
+      { estilo: "Acolhedora", texto: "Que bom que você quer ajudar sua mãe! Nunca é tarde para aprender, e começamos do básico. Te mandei as informações por mensagem." },
+      { estilo: "Leva para a DM", texto: "Oi! Vou te passar horários e como funciona por mensagem, tá? Já te respondo lá." },
     ],
   }, true);
   renderBio($("#r-bio"), {
     bios: [
-      { texto: "Pão de fermentação natural feito todo dia 🥖\nCafé no balcão · Menino Deus\nEncomendas pelo WhatsApp 👇", porque: "Diz o que é, onde fica e aponta para o link." },
-      { texto: "36 horas de fermentação. 1 minuto para acabar.\nPães artesanais de bairro\nPeça o seu 👇", porque: "Abre com um detalhe curioso que gera desejo." },
+      { texto: "Celular e internet sem complicação 📱\nDicas simples e seguras para todas as idades\nAprenda com a gente 👇", porque: "Diz o que é, para quem é e aponta para o link." },
+      { texto: "Nunca é tarde para aprender tecnologia.\nAlfabetização digital passo a passo\nInformações no link 👇", porque: "Abre acolhendo quem tem receio de começar." },
     ],
   }, true);
 })();
