@@ -1,0 +1,615 @@
+<title>Assistente de Instagram</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: estúdio de criação — barra lateral de ferramentas + mesa de trabalho com formulário e resultados lado a lado */
+:root {
+  --bg: #f7f5f8;
+  --surface: #ffffff;
+  --sunken: #efebf1;
+  --fg: #1f1a24;
+  --muted: #6b6273;
+  --line: #e1dbe5;
+  --accent: #c2185b;
+  --accent-ink: #ffffff;
+  --accent-soft: #fbe6ee;
+  --ok: #1e7a4f;
+  --warn: #b5560b;
+  --danger: #b3261e;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17131a; --surface: #211c25; --sunken: #2a2430; --fg: #f1ecf4; --muted: #a79daf;
+    --line: #3a3241; --accent: #f06292; --accent-ink: #1f0a13; --accent-soft: #3d1a2a;
+    --ok: #5fd39b; --warn: #f2a65a; --danger: #ff8a80; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17131a; --surface: #211c25; --sunken: #2a2430; --fg: #f1ecf4; --muted: #a79daf;
+  --line: #3a3241; --accent: #f06292; --accent-ink: #1f0a13; --accent-soft: #3d1a2a;
+  --ok: #5fd39b; --warn: #f2a65a; --danger: #ff8a80; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.3rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 500; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; color: var(--muted); }
+
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+header.top .sub { color: var(--muted); max-width: 60ch; }
+
+/* Perfil */
+.profile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.profile summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.profile summary::-webkit-details-marker { display: none; }
+.handle { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--sunken); color: var(--fg); font-size: 0.82rem; }
+.profile summary .edit { margin-left: auto; color: var(--accent); font-weight: 600; font-size: 0.88rem; }
+.profile[open] summary .edit::after { content: " ▲"; }
+.profile:not([open]) summary .edit::after { content: " ▼"; }
+.profile-body { padding: 4px 16px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
+.profile-body .full { grid-column: 1 / -1; }
+
+/* Estrutura */
+.studio { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 20px; align-items: start; }
+nav.tools { display: flex; flex-direction: column; gap: 4px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+nav.tools button {
+  all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 1px; padding: 10px 12px; border-radius: 10px; color: var(--fg);
+}
+nav.tools button small { color: var(--muted); font-size: 0.78rem; }
+nav.tools button:hover { background: var(--sunken); }
+nav.tools button[aria-selected="true"] { background: var(--accent-soft); }
+nav.tools button[aria-selected="true"] span { color: var(--accent); font-weight: 600; }
+nav.tools button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+nav.tools span { font-weight: 500; }
+
+.desk { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.results { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+/* Formulários */
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label { font-weight: 600; font-size: 0.88rem; }
+.field .hint { font-size: 0.8rem; color: var(--muted); }
+input[type="text"], textarea, select {
+  font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; width: 100%;
+}
+textarea { resize: vertical; min-height: 88px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { font-weight: 500; font-size: 0.85rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); cursor: pointer; background: var(--bg); }
+.seg input:checked + label { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn { font: inherit; font-weight: 600; border-radius: 10px; padding: 10px 16px; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+.btn.ghost:hover { background: var(--sunken); }
+.btn.small { padding: 5px 10px; font-size: 0.82rem; border-radius: 8px; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Resultados */
+.res-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.badge-ex { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; color: var(--warn); border: 1px solid currentColor; border-radius: 999px; padding: 2px 8px; }
+.status { padding: 14px 16px; border-radius: var(--radius); background: var(--sunken); color: var(--muted); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.status.error { color: var(--danger); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card .meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.card .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.counter { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.counter.over { color: var(--danger); }
+.fold { border-top: 1px dashed var(--line); padding-top: 10px; font-size: 0.85rem; color: var(--muted); }
+.fold mark { background: var(--accent-soft); color: var(--fg); border-radius: 3px; padding: 0 2px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { all: unset; cursor: pointer; font-size: 0.85rem; padding: 4px 10px; border-radius: 999px; background: var(--sunken); color: var(--fg); }
+.tag[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.tag:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tag.static { cursor: default; color: var(--accent); background: var(--accent-soft); }
+
+.week { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.day .fmt { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 8px; border-radius: 6px; align-self: flex-start; }
+.fmt-reels { background: var(--accent-soft); color: var(--accent); }
+.fmt-carrossel { background: var(--sunken); color: var(--fg); }
+.fmt-stories { border: 1px solid var(--line); color: var(--muted); }
+.fmt-post { border: 1px dashed var(--line); color: var(--muted); }
+.day h3 { font-weight: 700; }
+.hook { font-size: 0.88rem; border-left: 3px solid var(--accent); padding-left: 10px; color: var(--fg); }
+
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-weight: 600; font-size: 0.88rem; z-index: 20; }
+.preview-img { max-width: 100%; max-height: 160px; border-radius: 8px; object-fit: cover; }
+.unavailable { padding: 12px 14px; border-radius: 10px; background: var(--sunken); font-size: 0.88rem; color: var(--muted); }
+
+@media (max-width: 960px) {
+  .desk { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .studio { grid-template-columns: minmax(0, 1fr); }
+  nav.tools { position: static; flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  nav.tools button { flex: 0 0 auto; padding: 8px 12px; border: 1px solid var(--line); }
+  nav.tools button small { display: none; }
+  h1 { font-size: 1.45rem; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Assistente de Instagram</h1>
+      <p class="sub">Legendas, hashtags, calendário de posts, respostas e bio, escritos no seu tom de voz.</p>
+    </div>
+  </header>
+
+  <details class="profile" id="profile">
+    <summary>
+      <span class="label">Seu perfil</span>
+      <span class="handle" id="pfHandle">@seuperfil</span>
+      <span class="chip" id="pfNicho">nicho</span>
+      <span class="chip" id="pfTom">tom</span>
+      <span class="edit">Editar</span>
+    </summary>
+    <div class="profile-body">
+      <div class="field"><label for="p-handle">@ do perfil</label><input type="text" id="p-handle" placeholder="@padariadabia"></div>
+      <div class="field"><label for="p-nicho">Nicho / assunto</label><input type="text" id="p-nicho" placeholder="Padaria artesanal de bairro"></div>
+      <div class="field"><label for="p-publico">Público</label><input type="text" id="p-publico" placeholder="Moradores da região, 25–45 anos"></div>
+      <div class="field"><label for="p-tom">Tom de voz</label>
+        <select id="p-tom">
+          <option>Próximo e descontraído</option>
+          <option>Inspirador</option>
+          <option>Profissional e direto</option>
+          <option>Divertido, com humor</option>
+          <option>Educativo e acolhedor</option>
+        </select>
+      </div>
+      <div class="field full"><label for="p-extra">Evitar ou sempre incluir</label><input type="text" id="p-extra" placeholder="Ex.: sem gírias; sempre assinar com 🥖; não usar 'imperdível'"></div>
+      <p class="hint muted full">Fica salvo só neste navegador e entra em todos os pedidos.</p>
+    </div>
+  </details>
+
+  <div class="studio">
+    <nav class="tools" role="tablist" aria-label="Ferramentas">
+      <button role="tab" id="tab-legenda" aria-selected="true" data-tab="legenda"><span>Legendas</span><small>3 versões para o post</small></button>
+      <button role="tab" id="tab-hashtags" aria-selected="false" data-tab="hashtags"><span>Hashtags</span><small>até 30, por alcance</small></button>
+      <button role="tab" id="tab-calendario" aria-selected="false" data-tab="calendario"><span>Calendário</span><small>ideias para a semana</small></button>
+      <button role="tab" id="tab-responder" aria-selected="false" data-tab="responder"><span>Responder</span><small>comentários e DMs</small></button>
+      <button role="tab" id="tab-bio" aria-selected="false" data-tab="bio"><span>Bio</span><small>até 150 caracteres</small></button>
+    </nav>
+
+    <main>
+      <!-- LEGENDA -->
+      <section class="desk" data-pane="legenda">
+        <form class="panel" id="f-legenda">
+          <h2>Legenda</h2>
+          <div class="field"><label for="l-tema">Sobre o que é o post?</label>
+            <textarea id="l-tema" placeholder="Foto do pão de fermentação natural saindo do forno às 7h"></textarea></div>
+          <div class="field" id="l-img-field" hidden>
+            <label for="l-img">Foto do post (opcional)</label>
+            <input type="file" id="l-img" accept="image/*">
+            <img id="l-img-prev" class="preview-img" alt="" hidden>
+            <span class="hint">O assistente olha a foto para escrever sobre ela.</span>
+          </div>
+          <div class="field"><span class="label">Objetivo</span>
+            <div class="seg">
+              <input type="radio" name="l-obj" id="lo1" value="engajar (comentários e salvamentos)" checked><label for="lo1">Engajar</label>
+              <input type="radio" name="l-obj" id="lo2" value="vender / divulgar produto"><label for="lo2">Vender</label>
+              <input type="radio" name="l-obj" id="lo3" value="informar / ensinar algo"><label for="lo3">Informar</label>
+              <input type="radio" name="l-obj" id="lo4" value="contar uma história / bastidores"><label for="lo4">Bastidores</label>
+            </div></div>
+          <div class="field"><span class="label">Tamanho</span>
+            <div class="seg">
+              <input type="radio" name="l-tam" id="lt1" value="curta (1 a 2 frases)"><label for="lt1">Curta</label>
+              <input type="radio" name="l-tam" id="lt2" value="média (1 parágrafo)" checked><label for="lt2">Média</label>
+              <input type="radio" name="l-tam" id="lt3" value="longa (estilo microblog, 3 a 5 parágrafos)"><label for="lt3">Longa</label>
+            </div></div>
+          <div class="field"><span class="label">Emojis</span>
+            <div class="seg">
+              <input type="radio" name="l-emo" id="le1" value="nenhum emoji"><label for="le1">Nenhum</label>
+              <input type="radio" name="l-emo" id="le2" value="poucos emojis" checked><label for="le2">Poucos</label>
+              <input type="radio" name="l-emo" id="le3" value="vários emojis"><label for="le3">Vários</label>
+            </div></div>
+          <div class="actions"><button class="btn primary" type="submit">Criar legendas</button></div>
+        </form>
+        <div class="results" id="r-legenda"></div>
+      </section>
+
+      <!-- HASHTAGS -->
+      <section class="desk" data-pane="hashtags" hidden>
+        <form class="panel" id="f-hashtags">
+          <h2>Hashtags</h2>
+          <div class="field"><label for="h-tema">Tema do post</label>
+            <textarea id="h-tema" placeholder="Pão de fermentação natural, café da manhã"></textarea></div>
+          <div class="field"><label for="h-local">Cidade ou bairro (opcional)</label>
+            <input type="text" id="h-local" placeholder="Porto Alegre"></div>
+          <p class="hint muted">O Instagram aceita até 30 hashtags por post. Toque nas sugestões para montar o seu conjunto.</p>
+          <div class="actions"><button class="btn primary" type="submit">Sugerir hashtags</button></div>
+        </form>
+        <div class="results" id="r-hashtags"></div>
+      </section>
+
+      <!-- CALENDARIO -->
+      <section class="desk" data-pane="calendario" hidden>
+        <form class="panel" id="f-calendario">
+          <h2>Calendário da semana</h2>
+          <div class="field"><label for="c-foco">Foco da semana</label>
+            <textarea id="c-foco" placeholder="Lançamento do panetone de fermentação natural; Dia do Pão (16/10)"></textarea></div>
+          <div class="field"><span class="label">Posts por semana</span>
+            <div class="seg">
+              <input type="radio" name="c-freq" id="cf3" value="3"><label for="cf3">3</label>
+              <input type="radio" name="c-freq" id="cf5" value="5" checked><label for="cf5">5</label>
+              <input type="radio" name="c-freq" id="cf7" value="7"><label for="cf7">7</label>
+            </div></div>
+          <div class="field"><span class="label">Formatos</span>
+            <div class="seg">
+              <input type="checkbox" id="cx1" value="Reels" checked><label for="cx1">Reels</label>
+              <input type="checkbox" id="cx2" value="Carrossel" checked><label for="cx2">Carrossel</label>
+              <input type="checkbox" id="cx3" value="Stories" checked><label for="cx3">Stories</label>
+              <input type="checkbox" id="cx4" value="Post" ><label for="cx4">Foto única</label>
+            </div></div>
+          <div class="actions"><button class="btn primary" type="submit">Planejar semana</button></div>
+        </form>
+        <div class="results" id="r-calendario"></div>
+      </section>
+
+      <!-- RESPONDER -->
+      <section class="desk" data-pane="responder" hidden>
+        <form class="panel" id="f-responder">
+          <h2>Responder</h2>
+          <div class="field"><label for="re-msg">Cole o comentário ou a mensagem</label>
+            <textarea id="re-msg" placeholder="Vocês entregam no Menino Deus? Quanto custa o pão de 1kg?"></textarea></div>
+          <div class="field"><span class="label">Onde</span>
+            <div class="seg">
+              <input type="radio" name="re-onde" id="rw1" value="comentário público no post" checked><label for="rw1">Comentário</label>
+              <input type="radio" name="re-onde" id="rw2" value="mensagem direta (DM)"><label for="rw2">DM</label>
+            </div></div>
+          <div class="field"><label for="re-info">Informação útil para a resposta (opcional)</label>
+            <input type="text" id="re-info" placeholder="Entrega por R$ 8 até 5 km; pão de 1kg custa R$ 32"></div>
+          <div class="actions"><button class="btn primary" type="submit">Sugerir respostas</button></div>
+        </form>
+        <div class="results" id="r-responder"></div>
+      </section>
+
+      <!-- BIO -->
+      <section class="desk" data-pane="bio" hidden>
+        <form class="panel" id="f-bio">
+          <h2>Bio do perfil</h2>
+          <div class="field"><label for="b-oferta">O que você oferece ou faz?</label>
+            <textarea id="b-oferta" placeholder="Pães de fermentação natural feitos todo dia, encomendas e café no balcão"></textarea></div>
+          <div class="field"><label for="b-cta">Para onde o link leva?</label>
+            <input type="text" id="b-cta" placeholder="WhatsApp para encomendas"></div>
+          <p class="hint muted">A bio do Instagram tem limite de 150 caracteres.</p>
+          <div class="actions"><button class="btn primary" type="submit">Criar bios</button></div>
+        </form>
+        <div class="results" id="r-bio"></div>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* ---------- armazenamento local (conveniência) ---------- */
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("ig-assist:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem("ig-assist:" + k, JSON.stringify(v)); } catch {} },
+  };
+
+  /* ---------- perfil ---------- */
+  const PF = ["handle", "nicho", "publico", "tom", "extra"];
+  const profile = store.get("profile", null);
+  if (profile) PF.forEach((k) => { if (profile[k] != null) $("#p-" + k).value = profile[k]; });
+  else $("#profile").open = true;
+  function readProfile() { const p = {}; PF.forEach((k) => (p[k] = $("#p-" + k).value.trim())); return p; }
+  function paintProfile() {
+    const p = readProfile();
+    $("#pfHandle").textContent = p.handle ? (p.handle.startsWith("@") ? p.handle : "@" + p.handle) : "@seuperfil";
+    $("#pfNicho").textContent = p.nicho || "defina seu nicho";
+    $("#pfTom").textContent = p.tom;
+  }
+  PF.forEach((k) => $("#p-" + k).addEventListener("input", () => { store.set("profile", readProfile()); paintProfile(); }));
+  $("#p-tom").addEventListener("change", () => { store.set("profile", readProfile()); paintProfile(); });
+  paintProfile();
+
+  function profileBlock() {
+    const p = readProfile();
+    return [
+      "PERFIL DO INSTAGRAM:",
+      "- Perfil: " + (p.handle || "(não informado)"),
+      "- Nicho/assunto: " + (p.nicho || "(não informado)"),
+      "- Público: " + (p.publico || "(não informado)"),
+      "- Tom de voz: " + p.tom,
+      p.extra ? "- Regras do perfil: " + p.extra : "",
+    ].filter(Boolean).join("\n");
+  }
+  const BASE = "Você é um especialista em social media para Instagram no Brasil. Escreva sempre em português do Brasil, natural, sem clichês de marketing e sem inventar preços, datas ou fatos que não foram informados.\n\n";
+
+  /* ---------- abas ---------- */
+  function showTab(name) {
+    $$("nav.tools button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+    $$("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== name));
+    store.set("tab", name);
+  }
+  $$("nav.tools button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  showTab(store.get("tab", "legenda"));
+
+  /* ---------- toast + copiar ---------- */
+  let toastT;
+  function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 1800); }
+  function copy(text, srcEl) {
+    const fallback = () => {
+      const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch {} ta.remove();
+      toast(ok ? "Copiado" : "Selecione o texto e copie manualmente");
+    };
+    try { navigator.clipboard.writeText(text).then(() => toast("Copiado"), fallback); } catch { fallback(); }
+  }
+
+  /* ---------- Claude (sample) ---------- */
+  let samplePromise = null;
+  function getSample() {
+    if (!samplePromise) samplePromise = (window.claude && window.claude.use) ? window.claude.use("sample").catch(() => null) : Promise.resolve(null);
+    return samplePromise;
+  }
+  let disabledReason = null;
+  const ERR = {
+    not_granted: "O acesso ao Claude não foi permitido nesta página. Recarregue para permitir.",
+    sampling_disabled: "O Claude não está disponível para esta conta.",
+    rate_limited: "Muitos pedidos seguidos. Espere um pouco e tente de novo.",
+    session_expired: "Sua sessão expirou. Entre novamente no Claude.",
+    refused: "O Claude não quis responder esse pedido. Tente reformular.",
+    invalid_json: "A resposta veio num formato inesperado. Tente de novo.",
+    image_rejected: "Não deu para usar essa imagem. Tente outra foto (JPG ou PNG).",
+    empty_completion: "A resposta veio vazia. Tente com mais detalhes.",
+    prompt_too_large: "O texto está grande demais. Encurte e tente de novo.",
+  };
+  const PERMANENT = new Set(["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"]);
+
+  async function ask(kind, prompt, render, opts = {}) {
+    const out = $("#r-" + kind);
+    const form = $("#f-" + kind);
+    const btn = $("button[type=submit]", form);
+    if (disabledReason) { out.innerHTML = `<div class="status error">${esc(disabledReason)}</div>`; return; }
+    const sample = await getSample();
+    if (!sample) {
+      out.innerHTML = `<div class="unavailable">Para gerar conteúdo, abra esta página no Claude (claude.ai) com sua conta conectada.</div>`;
+      return;
+    }
+    const ctl = new AbortController();
+    out.innerHTML = `<div class="status"><span class="dot"></span><span>Escrevendo… pode levar alguns segundos.</span><button class="btn ghost small" type="button">Parar</button></div>`;
+    $("button", out).onclick = () => ctl.abort();
+    btn.disabled = true;
+    try {
+      const data = await sample.json(BASE + profileBlock() + "\n\n" + prompt, { signal: ctl.signal, cache: false, images: opts.images });
+      render(out, data, false);
+    } catch (e) {
+      const code = e && e.code;
+      if (code === "cancelled") { out.innerHTML = `<div class="status">Pedido interrompido.</div>`; }
+      else {
+        const msg = ERR[code] || "Algo deu errado na conexão. Tente de novo.";
+        if (PERMANENT.has(code)) disabledReason = msg;
+        out.innerHTML = `<div class="status error">${esc(msg)}</div>`;
+      }
+    } finally { btn.disabled = false; }
+  }
+  const radio = (name) => ($(`input[name="${name}"]:checked`) || {}).value || "";
+  const need = (el, msg) => { if (!el.value.trim()) { el.focus(); toast(msg); return false; } return true; };
+  const head = (title, example) => `<div class="res-head"><h2>${esc(title)}</h2>${example ? '<span class="badge-ex">Exemplo — gere o seu</span>' : ""}</div>`;
+
+  /* ---------- LEGENDA ---------- */
+  const FOLD = 125; // o Instagram mostra ~125 caracteres antes do "mais"
+  function renderLegenda(out, data, example) {
+    const list = Array.isArray(data?.legendas) ? data.legendas : [];
+    const tags = (Array.isArray(data?.hashtags) ? data.hashtags : []).map(String).slice(0, 30);
+    const tagLine = tags.join(" ");
+    out.innerHTML = head("Legendas", example) + list.map((l, i) => {
+      const txt = String(l.texto || "");
+      const full = tagLine ? txt + "\n\n" + tagLine : txt;
+      const n = [...full].length;
+      return `<article class="card">
+        <div class="meta"><span class="label">${esc(l.estilo || "Opção " + (i + 1))}</span>
+          <span class="counter${n > 2200 ? " over" : ""}">${n} / 2.200</span></div>
+        <p class="text">${esc(txt)}</p>
+        <p class="fold">Aparece antes do “mais”: <mark>${esc([...txt].slice(0, FOLD).join(""))}</mark>${[...txt].length > FOLD ? "…" : ""}</p>
+        <div class="actions"><button class="btn ghost small" type="button" data-copy="${i}">Copiar com hashtags</button>
+          <button class="btn ghost small" type="button" data-copy-plain="${i}">Copiar só a legenda</button></div>
+      </article>`;
+    }).join("") + (tags.length ? `<article class="card"><div class="meta"><span class="label">Hashtags sugeridas</span><span class="counter">${tags.length} / 30</span></div><div class="tags">${tags.map((t) => `<span class="tag static">${esc(t)}</span>`).join("")}</div></article>` : "");
+    $$("[data-copy]", out).forEach((b) => (b.onclick = () => copy(String(list[b.dataset.copy].texto) + (tagLine ? "\n\n" + tagLine : ""))));
+    $$("[data-copy-plain]", out).forEach((b) => (b.onclick = () => copy(String(list[b.dataset.copyPlain].texto))));
+  }
+  let legendaImg = null;
+  getSample().then(async (s) => {
+    if (!s || !s.limits) return;
+    const lim = await s.limits().catch(() => null);
+    if (lim && lim.images) { $("#l-img-field").hidden = false; $("#l-img").accept = lim.images.mediaTypes.join(","); }
+  });
+  $("#l-img").addEventListener("change", (e) => {
+    legendaImg = e.target.files[0] || null;
+    const prev = $("#l-img-prev");
+    if (legendaImg) { prev.src = URL.createObjectURL(legendaImg); prev.hidden = false; } else prev.hidden = true;
+  });
+  $("#f-legenda").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const tema = $("#l-tema");
+    if (!tema.value.trim() && !legendaImg) { tema.focus(); toast("Conte sobre o que é o post"); return; }
+    const prompt = `TAREFA: escreva 3 legendas diferentes para um post do Instagram.
+Sobre o post: ${tema.value.trim() || "(veja a foto anexada)"}
+${legendaImg ? "Uma foto do post está anexada: use detalhes reais dela.\n" : ""}Objetivo: ${radio("l-obj")}
+Tamanho: ${radio("l-tam")}
+Emojis: ${radio("l-emo")}
+Regras: a primeira frase deve ser um gancho forte (é o que aparece antes do "mais"). Termine com uma chamada para ação adequada ao objetivo. As 3 versões devem ter abordagens diferentes. Não coloque hashtags dentro das legendas.
+Também sugira de 10 a 15 hashtags relevantes (misture amplas e de nicho).
+Responda só com JSON neste formato: {"legendas":[{"estilo":"nome curto da abordagem","texto":"legenda completa"}],"hashtags":["#exemplo"]}`;
+    ask("legenda", prompt, renderLegenda, { images: legendaImg || undefined });
+  });
+
+  /* ---------- HASHTAGS ---------- */
+  function renderHashtags(out, data, example) {
+    const grupos = Array.isArray(data?.grupos) ? data.grupos : [];
+    const sel = new Set();
+    out.innerHTML = head("Hashtags", example) +
+      `<article class="card"><div class="meta"><span class="label">Seu conjunto</span><span class="counter" id="h-count">0 / 30</span></div>
+        <p class="text muted" id="h-sel">Toque nas hashtags abaixo para escolher.</p>
+        <div class="actions"><button class="btn ghost small" type="button" id="h-copy">Copiar selecionadas</button><button class="btn ghost small" type="button" id="h-all">Selecionar até 30</button></div></article>` +
+      grupos.map((g, gi) => `<article class="card"><div class="meta"><h3>${esc(g.nome)}</h3></div>
+        ${g.descricao ? `<p class="muted">${esc(g.descricao)}</p>` : ""}
+        <div class="tags">${(g.tags || []).map((t) => `<button class="tag" type="button" aria-pressed="false" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</div></article>`).join("");
+    const paint = () => {
+      const c = $("#h-count", out); c.textContent = sel.size + " / 30"; c.classList.toggle("over", sel.size > 30);
+      $("#h-sel", out).textContent = sel.size ? [...sel].join(" ") : "Toque nas hashtags abaixo para escolher.";
+      $$(".tag[data-tag]", out).forEach((b) => b.setAttribute("aria-pressed", String(sel.has(b.dataset.tag))));
+    };
+    $$(".tag[data-tag]", out).forEach((b) => (b.onclick = () => { const t = b.dataset.tag; sel.has(t) ? sel.delete(t) : sel.add(t); paint(); }));
+    $("#h-all", out).onclick = () => { sel.clear(); $$(".tag[data-tag]", out).slice(0, 30).forEach((b) => sel.add(b.dataset.tag)); paint(); };
+    $("#h-copy", out).onclick = () => sel.size ? copy([...sel].join(" ")) : toast("Escolha pelo menos uma hashtag");
+  }
+  $("#f-hashtags").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!need($("#h-tema"), "Informe o tema do post")) return;
+    const local = $("#h-local").value.trim();
+    const prompt = `TAREFA: sugira hashtags para um post do Instagram.
+Tema: ${$("#h-tema").value.trim()}
+${local ? "Local: " + local + " (inclua hashtags locais)\n" : ""}Monte de 3 a 4 grupos: "Amplas" (muito populares), "De nicho" (comunidade do assunto), "Específicas" (bem direcionadas)${local ? ', "Locais"' : ""}. Cada grupo com 8 a 12 hashtags reais e usadas no Brasil, sem espaços nem acentos problemáticos. Ordene do maior para o menor alcance dentro de cada grupo.
+Responda só com JSON: {"grupos":[{"nome":"Amplas","descricao":"uma frase sobre quando usar","tags":["#exemplo"]}]}`;
+    ask("hashtags", prompt, renderHashtags);
+  });
+
+  /* ---------- CALENDARIO ---------- */
+  function fmtClass(f) { const s = String(f).toLowerCase(); return s.includes("reel") ? "fmt-reels" : s.includes("carros") ? "fmt-carrossel" : s.includes("stor") ? "fmt-stories" : "fmt-post"; }
+  function renderCalendario(out, data, example) {
+    const dias = Array.isArray(data?.dias) ? data.dias : [];
+    const asText = dias.map((d) => `${d.dia} · ${d.formato} · ${d.horario || ""}\n${d.ideia}\nGancho: ${d.gancho}`).join("\n\n");
+    out.innerHTML = head("Semana planejada", example) +
+      `<div class="actions"><button class="btn ghost small" type="button" id="c-copy">Copiar plano</button></div>` +
+      `<div class="week">${dias.map((d) => `<article class="card day">
+        <div class="meta"><h3>${esc(d.dia)}</h3><span class="counter">${esc(d.horario || "")}</span></div>
+        <span class="fmt ${fmtClass(d.formato)}">${esc(d.formato)}</span>
+        <p>${esc(d.ideia)}</p>
+        ${d.gancho ? `<p class="hook">${esc(d.gancho)}</p>` : ""}
+      </article>`).join("")}</div>`;
+    $("#c-copy", out).onclick = () => copy(asText);
+  }
+  $("#f-calendario").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const formatos = $$("#f-calendario input[type=checkbox]:checked").map((c) => c.value);
+    if (!formatos.length) { toast("Escolha pelo menos um formato"); return; }
+    const foco = $("#c-foco").value.trim();
+    const prompt = `TAREFA: planeje uma semana de conteúdo para o Instagram (segunda a domingo).
+Foco da semana: ${foco || "conteúdo variado do nicho"}
+Quantidade de posts: ${radio("c-freq")}
+Formatos permitidos: ${formatos.join(", ")}
+Para cada post: dia da semana, formato, ideia concreta (o que mostrar/falar), gancho (a primeira frase ou os primeiros 3 segundos) e um horário sugerido para publicar. Varie os formatos e alterne conteúdo que educa, entretém, mostra bastidores e vende.
+Responda só com JSON: {"dias":[{"dia":"Segunda","formato":"Reels","ideia":"...","gancho":"...","horario":"19h"}]}`;
+    ask("calendario", prompt, renderCalendario);
+  });
+
+  /* ---------- RESPONDER ---------- */
+  function renderRespostas(out, data, example) {
+    const rs = Array.isArray(data?.respostas) ? data.respostas : [];
+    out.innerHTML = head("Respostas sugeridas", example) + rs.map((r, i) => `<article class="card">
+      <div class="meta"><span class="label">${esc(r.estilo || "Opção " + (i + 1))}</span><span class="counter">${[...String(r.texto || "")].length} caracteres</span></div>
+      <p class="text">${esc(r.texto)}</p>
+      <div class="actions"><button class="btn ghost small" type="button" data-i="${i}">Copiar</button></div></article>`).join("");
+    $$("[data-i]", out).forEach((b) => (b.onclick = () => copy(String(rs[b.dataset.i].texto))));
+  }
+  $("#f-responder").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!need($("#re-msg"), "Cole o comentário ou a mensagem")) return;
+    const info = $("#re-info").value.trim();
+    const prompt = `TAREFA: sugira 3 respostas para esta interação no Instagram.
+Onde: ${radio("re-onde")}
+Mensagem recebida: """${$("#re-msg").value.trim()}"""
+${info ? "Informações que podem ser usadas: " + info + "\n" : "Não há informações extras: se a pessoa pedir preço ou dado que você não sabe, convide para continuar pela DM em vez de inventar.\n"}Se for crítica ou reclamação, responda com empatia, sem discutir. Comentários públicos devem ser curtos. As 3 opções devem variar (ex.: curta, calorosa, que leva para a DM).
+Responda só com JSON: {"respostas":[{"estilo":"nome curto","texto":"resposta"}]}`;
+    ask("responder", prompt, renderRespostas);
+  });
+
+  /* ---------- BIO ---------- */
+  function renderBio(out, data, example) {
+    const bs = Array.isArray(data?.bios) ? data.bios : [];
+    out.innerHTML = head("Opções de bio", example) + bs.map((b, i) => {
+      const n = [...String(b.texto || "")].length;
+      return `<article class="card"><div class="meta"><span class="label">Opção ${i + 1}</span><span class="counter${n > 150 ? " over" : ""}">${n} / 150</span></div>
+      <p class="text">${esc(b.texto)}</p>${b.porque ? `<p class="fold">${esc(b.porque)}</p>` : ""}
+      <div class="actions"><button class="btn ghost small" type="button" data-i="${i}">Copiar</button></div></article>`;
+    }).join("");
+    $$("[data-i]", out).forEach((b) => (b.onclick = () => copy(String(bs[b.dataset.i].texto))));
+  }
+  $("#f-bio").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!need($("#b-oferta"), "Conte o que você oferece")) return;
+    const prompt = `TAREFA: escreva 4 opções de bio para o perfil do Instagram.
+O que o perfil oferece: ${$("#b-oferta").value.trim()}
+Destino do link: ${$("#b-cta").value.trim() || "(não informado)"}
+Regras: cada bio com no máximo 150 caracteres contando emojis e quebras de linha; pode usar quebras de linha; deixe claro o que é o perfil, para quem é, e termine apontando para o link. Para cada uma, explique em uma frase curta por que funciona.
+Responda só com JSON: {"bios":[{"texto":"...","porque":"..."}]}`;
+    ask("bio", prompt, renderBio);
+  });
+
+  /* ---------- exemplos iniciais (marcados) ---------- */
+  renderLegenda($("#r-legenda"), {
+    legendas: [
+      { estilo: "Gancho sensorial", texto: "Se você passou na nossa rua às 7h, já sabe: esse cheiro é dele. 🥖\n\nNosso pão de fermentação natural leva 36 horas entre massa-mãe, descanso e forno. Casca que estala, miolo úmido.\n\nVocê come com manteiga ou com azeite? Conta aqui embaixo." },
+      { estilo: "Bastidores", texto: "Ninguém vê, mas a fornada de hoje começou anteontem.\n\nA massa-mãe foi alimentada na terça, a massa descansou a noite toda e às 6h30 entrou no forno. Paciência é o ingrediente que não vai na etiqueta.\n\nSalve para lembrar de passar aqui amanhã cedo." },
+      { estilo: "Direto ao ponto", texto: "Pão de fermentação natural saindo agora. Reserve o seu pelo link da bio e retire até as 10h. 🥖" },
+    ],
+    hashtags: ["#paodefermentacaonatural", "#fermentacaonatural", "#padariaartesanal", "#sourdough", "#paocaseiro", "#cafedamanha", "#levain", "#padaria"],
+  }, true);
+  renderHashtags($("#r-hashtags"), {
+    grupos: [
+      { nome: "Amplas", descricao: "Alto alcance, muita concorrência. Use poucas.", tags: ["#pao", "#cafedamanha", "#padaria", "#foodporn", "#gastronomia"] },
+      { nome: "De nicho", descricao: "Quem segue já se interessa pelo assunto.", tags: ["#fermentacaonatural", "#sourdough", "#levain", "#padariaartesanal", "#paodefermentacaonatural"] },
+      { nome: "Específicas", descricao: "Menos alcance, público mais certeiro.", tags: ["#massamae", "#paoitaliano", "#paodelevain", "#fornadadodia"] },
+    ],
+  }, true);
+  renderCalendario($("#r-calendario"), {
+    dias: [
+      { dia: "Segunda", formato: "Reels", ideia: "Timelapse da massa crescendo durante a noite.", gancho: "Isso aqui levou 12 horas.", horario: "19h" },
+      { dia: "Terça", formato: "Carrossel", ideia: "5 diferenças entre pão de fermento biológico e de fermentação natural.", gancho: "Você sabe o que está comendo?", horario: "12h" },
+      { dia: "Quarta", formato: "Stories", ideia: "Enquete: qual sabor de pão especial fazer no sábado.", gancho: "Vocês escolhem a fornada.", horario: "8h" },
+      { dia: "Sexta", formato: "Reels", ideia: "O som da casca estalando ao cortar o pão.", gancho: "Aumenta o volume.", horario: "18h" },
+      { dia: "Sábado", formato: "Carrossel", ideia: "Fotos dos clientes no balcão + chamada para encomendas.", gancho: "Sábado de manhã tem cara.", horario: "9h" },
+    ],
+  }, true);
+  renderRespostas($("#r-responder"), {
+    respostas: [
+      { estilo: "Curta", texto: "Entregamos sim! Te chamei na DM com os valores. 😊" },
+      { estilo: "Calorosa", texto: "Que bom que você quer provar! Entregamos no Menino Deus, sim. Te mandei os detalhes por mensagem." },
+      { estilo: "Leva para a DM", texto: "Oi! Vou te passar preço e horários de entrega por mensagem, tá? Já já te respondo lá." },
+    ],
+  }, true);
+  renderBio($("#r-bio"), {
+    bios: [
+      { texto: "Pão de fermentação natural feito todo dia 🥖\nCafé no balcão · Menino Deus\nEncomendas pelo WhatsApp 👇", porque: "Diz o que é, onde fica e aponta para o link." },
+      { texto: "36 horas de fermentação. 1 minuto para acabar.\nPães artesanais de bairro\nPeça o seu 👇", porque: "Abre com um detalhe curioso que gera desejo." },
+    ],
+  }, true);
+})();
+</script>
