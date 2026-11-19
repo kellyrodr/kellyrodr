@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
 <style>
 /* Layout: identidade Kelly Rodrigues — faixa roxa com o monograma KR no topo, barra de ferramentas à esquerda e mesa de trabalho */
 :root {
@@ -236,6 +236,10 @@ input[type="date"], input[type="time"] { font: inherit; color: var(--fg); backgr
           <div class="field"><label for="s-tema">Tema do dia</label>
             <textarea id="s-tema"></textarea>
             <span class="hint" id="s-tema-hint"></span></div>
+          <div class="field"><label for="s-foto">Sua foto (opcional)</label>
+            <input type="file" id="s-foto" accept="image/*">
+            <span class="hint" id="s-foto-hint">Aparece no topo dos stories e em destaque nos que não têm figurinha. Passa confiança para quem vê.</span>
+            <button class="btn ghost small" type="button" id="s-foto-rm" hidden>Remover foto</button></div>
           <div class="field"><span class="label">Quantos stories</span>
             <div class="seg">
               <input type="radio" name="s-qtd" id="sq3" value="3" checked><label for="sq3">3</label>
@@ -510,7 +514,7 @@ input[type="date"], input[type="time"] { font: inherit; color: var(--fg); backgr
   const C = { bgTop: "#6f2880", bgMid: "#561269", bgEnd: "#2a0833", shape: "#8b5299", lilac: "#cdb4db", white: "#ffffff", soft: "#ecdff3" };
   const logoImg = $("header.top .logo");
   let fontsReady = null;
-  const ensureFonts = () => fontsReady ||= Promise.all(["400 52px Poppins", "600 40px Poppins", "700 92px Poppins"].map((f) => document.fonts.load(f).catch(() => null))).then(() => (logoImg.complete ? null : new Promise((r) => { logoImg.onload = logoImg.onerror = r; })));
+  const ensureFonts = () => fontsReady ||= Promise.all(["400 52px Poppins", "600 40px Poppins", "700 92px Poppins", "800 92px Poppins", "500 46px Poppins"].map((f) => document.fonts.load(f).catch(() => null))).then(() => (logoImg.complete ? null : new Promise((r) => { logoImg.onload = logoImg.onerror = r; })));
   function wrap(ctx, text, maxW) {
     const out = [];
     String(text || "").split("\n").forEach((para) => {
@@ -524,66 +528,211 @@ input[type="date"], input[type="time"] { font: inherit; color: var(--fg); backgr
     return out;
   }
   function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function drawCover(ctx, img, x, y, w, h, focusY = 0.5) {
+    const ir = img.naturalWidth / img.naturalHeight, r = w / h;
+    let sw, sh, sx, sy;
+    if (ir > r) { sh = img.naturalHeight; sw = sh * r; sx = (img.naturalWidth - sw) / 2; sy = 0; }
+    else { sw = img.naturalWidth; sh = sw / r; sx = 0; sy = Math.max(0, Math.min(img.naturalHeight - sh, img.naturalHeight * focusY - sh / 2)); }
+    ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+  }
+  const okImg = (im) => im && im.complete && im.naturalWidth;
+  /* texto com **destaque**: quebra por palavra mantendo a cor */
+  function richWrap(ctx, text, maxW) {
+    const words = []; let hl = false;
+    String(text || "").split(/(\*\*)/).forEach((part) => {
+      if (part === "**") { hl = !hl; return; }
+      const glued = part && !/^\s/.test(part) && words.length && words[words.length - 1].open;
+      part.split(/\s+/).forEach((w, i) => {
+        if (!w) return;
+        if (i === 0 && glued) { words[words.length - 1].parts.push({ w, hl }); return; }
+        words.push({ parts: [{ w, hl }], open: false });
+      });
+      if (words.length) words[words.length - 1].open = !/\s$/.test(part);
+    });
+    const lines = []; let line = [], lw = 0; const sp = ctx.measureText(" ").width;
+    words.forEach((t) => { const ww = t.parts.reduce((a, q) => a + ctx.measureText(q.w).width, 0); if (line.length && lw + sp + ww > maxW) { lines.push(line); line = []; lw = 0; } lw += (line.length ? sp : 0) + ww; line.push(t); });
+    if (line.length) lines.push(line);
+    return lines;
+  }
+  function drawRich(ctx, line, x, y, color, hlColor, align = "left", W = 1080) {
+    const sp = ctx.measureText(" ").width;
+    const ww = (t) => t.parts.reduce((a, q) => a + ctx.measureText(q.w).width, 0);
+    const total = line.reduce((a, t, i) => a + ww(t) + (i ? sp : 0), 0);
+    let cx = align === "center" ? (W - total) / 2 : x;
+    ctx.textAlign = "left";
+    line.forEach((t) => { t.parts.forEach((q) => { ctx.fillStyle = q.hl ? hlColor : color; ctx.fillText(q.w, cx, y); cx += ctx.measureText(q.w).width; }); cx += sp; });
+  }
+  function fitTitle(ctx, text, maxW, maxLines, start, min, weight = 800) {
+    let size = start, lines;
+    for (;;) { ctx.font = `${weight} ${size}px Poppins, sans-serif`; lines = richWrap(ctx, text, maxW); if (lines.length <= maxLines || size <= min) break; size -= 4; }
+    return { size, lines };
+  }
+  function tagText(ctx, txt, x, y, color, align = "left") {
+    ctx.font = "600 30px Poppins, sans-serif"; ctx.fillStyle = color; ctx.textAlign = align;
+    if ("letterSpacing" in ctx) ctx.letterSpacing = "4px";
+    ctx.fillText(String(txt || "").toUpperCase(), x, y);
+    if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+    ctx.textAlign = "left";
+  }
+  function logoBadge(ctx, x, y, s, ring) {
+    if (!okImg(logoImg)) return;
+    ctx.save(); rr(ctx, x, y, s, s, s * 0.22); ctx.clip(); ctx.drawImage(logoImg, x, y, s, s); ctx.restore();
+    if (ring) { ctx.strokeStyle = ring; ctx.lineWidth = 3; rr(ctx, x, y, s, s, s * 0.22); ctx.stroke(); }
+  }
+  function circlePhoto(ctx, img, cx, cy, R, ring, focus) {
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip(); drawCover(ctx, img, cx - R, cy - R, 2 * R, 2 * R, focus ?? 0.4); ctx.restore();
+    if (ring) { ctx.strokeStyle = ring; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(cx, cy, R + 5, 0, Math.PI * 2); ctx.stroke(); }
+  }
+  const L = { paper: "#f7f2f9", ink: "#3a0d48", body: "#4b3654", muted: "#7d6a86", accent: "#8b5299", line: "#e6d9ec", blush: "#efe3f5" };
   function drawStory(cv, st, idx, total, handle) {
     const W = 1080, H = 1920, ctx = cv.getContext("2d");
-    cv.width = W; cv.height = H;
-    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, C.bgTop); g.addColorStop(0.55, C.bgMid); g.addColorStop(1, C.bgEnd);
+    cv.width = W; cv.height = H; ctx.textBaseline = "alphabetic";
+    const steps = String(st.texto || "").split("\n").filter((l) => /^\s*\d+[.)]\s/.test(l));
+    const layout = st.figurinha ? "pergunta" : (okImg(st.heroImg) && idx === 0 ? "capa" : "conteudo");
+    const counter = idx + 1 + "/" + total;
+
+    if (layout === "capa") {
+      ctx.fillStyle = C.bgEnd; ctx.fillRect(0, 0, W, H);
+      drawCover(ctx, st.heroImg, 0, 0, W, H, st.heroFocus ?? 0.3);
+      const t = ctx.createLinearGradient(0, 0, 0, 320); t.addColorStop(0, "rgba(30,6,38,0.45)"); t.addColorStop(1, "rgba(30,6,38,0)");
+      ctx.fillStyle = t; ctx.fillRect(0, 0, W, 320);
+      const g = ctx.createLinearGradient(0, 760, 0, H); g.addColorStop(0, "rgba(42,8,52,0)"); g.addColorStop(0.38, "rgba(52,10,64,0.88)"); g.addColorStop(1, "rgba(34,6,42,1)");
+      ctx.fillStyle = g; ctx.fillRect(0, 760, W, H - 760);
+      // bloco de texto ancorado embaixo
+      const { size, lines } = fitTitle(ctx, st.titulo, 900, 3, 112, 76);
+      const lh = size * 1.08;
+      ctx.font = "400 44px Poppins, sans-serif"; const sub = wrap(ctx, String(st.texto || "").replace(/\*\*/g, ""), 860).slice(0, 2);
+      const blockH = 50 + lines.length * lh + 30 + sub.length * 62;
+      let y = 1500 - blockH;
+      ctx.fillStyle = C.lilac; ctx.fillRect(90, y - 12, 64, 6);
+      tagText(ctx, st.etiqueta, 176, y + 2, C.lilac);
+      y += 50;
+      ctx.font = `800 ${size}px Poppins, sans-serif`;
+      lines.forEach((l) => { y += lh; drawRich(ctx, l, 90, y, C.white, C.lilac); });
+      y += 30; ctx.font = "400 44px Poppins, sans-serif"; ctx.fillStyle = C.soft;
+      sub.forEach((l) => { y += 62; ctx.fillText(l, 90, y); });
+      // assinatura
+      logoBadge(ctx, 90, 1548, 72, null);
+      ctx.fillStyle = C.white; ctx.font = "600 34px Poppins, sans-serif"; ctx.fillText("Prof.ª Kelly Rodrigues", 186, 1580);
+      ctx.fillStyle = C.lilac; ctx.font = "400 28px Poppins, sans-serif"; ctx.fillText(handle, 186, 1616);
+      ctx.textAlign = "right"; ctx.fillStyle = C.lilac; ctx.font = "500 28px Poppins, sans-serif"; ctx.fillText(counter, W - 90, 1616); ctx.textAlign = "left";
+      return;
+    }
+
+    if (layout === "conteudo") {
+      ctx.fillStyle = L.paper; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = L.blush; ctx.beginPath(); ctx.arc(W - 40, 250, 330, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = C.bgMid; ctx.fillRect(0, 0, 18, H);
+      const { size, lines } = fitTitle(ctx, st.titulo, 880, 3, 104, 72);
+      const lh = size * 1.1;
+      const items = steps.map((l) => l.replace(/^\s*\d+[.)]\s*/, ""));
+      let fs, rows = [], tl = [], bodyH;
+      const top0 = 300, bottom0 = 1430;
+      const headH = 40 + lines.length * lh + 80;
+      if (steps.length) {
+        fs = 54;
+        for (;;) { ctx.font = `500 ${fs}px Poppins, sans-serif`; rows = items.map((it) => wrap(ctx, it, 700)); bodyH = rows.reduce((a, r) => a + Math.max(1, r.length) * fs * 1.34 + 56 + 30, 0) - 30; if (headH + bodyH <= bottom0 - top0 || fs <= 36) break; fs -= 2; }
+      } else {
+        fs = 58;
+        for (;;) { ctx.font = `400 ${fs}px Poppins, sans-serif`; tl = wrap(ctx, String(st.texto || "").replace(/\*\*/g, ""), 880); bodyH = tl.length * fs * 1.45; if (headH + bodyH <= bottom0 - top0 || fs <= 38) break; fs -= 2; }
+      }
+      let y = Math.max(top0 + 30, (top0 + bottom0) / 2 - (headH + bodyH) / 2 + 20);
+      ctx.fillStyle = L.accent; ctx.fillRect(90, y - 12, 64, 6);
+      tagText(ctx, st.etiqueta, 176, y + 2, L.accent);
+      ctx.textAlign = "right"; ctx.fillStyle = L.muted; ctx.font = "500 28px Poppins, sans-serif"; ctx.fillText(counter, W - 90, y + 2); ctx.textAlign = "left";
+      y += 40; ctx.font = `800 ${size}px Poppins, sans-serif`;
+      lines.forEach((l) => { y += lh; drawRich(ctx, l, 90, y, L.ink, L.accent); });
+      y += 80;
+      if (steps.length) {
+        rows.forEach((r, i) => {
+          const rowH = Math.max(1, r.length) * fs * 1.34 + 56;
+          ctx.fillStyle = "#ffffff"; rr(ctx, 90, y, 900, rowH, 30); ctx.fill();
+          ctx.strokeStyle = L.line; ctx.lineWidth = 2; rr(ctx, 90, y, 900, rowH, 30); ctx.stroke();
+          ctx.fillStyle = C.bgMid; ctx.beginPath(); ctx.arc(166, y + rowH / 2, 42, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.font = "700 44px Poppins, sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(i + 1), 166, y + rowH / 2 + 15); ctx.textAlign = "left";
+          ctx.fillStyle = L.body; ctx.font = `500 ${fs}px Poppins, sans-serif`;
+          const ty0 = y + (rowH - r.length * fs * 1.34) / 2 + fs * 1.0;
+          r.forEach((ln, k) => ctx.fillText(ln, 240, ty0 + k * fs * 1.34));
+          y += rowH + 30;
+        });
+      } else {
+        ctx.font = `400 ${fs}px Poppins, sans-serif`; ctx.fillStyle = L.body;
+        tl.forEach((l) => { y += fs * 1.45; ctx.fillText(l, 90, y); });
+      }
+      // assinatura
+      ctx.fillStyle = L.line; ctx.fillRect(90, 1490, 900, 2);
+      let nx = 90;
+      if (okImg(st.fotoImg)) { circlePhoto(ctx, st.fotoImg, 138, 1572, 48, null, st.fotoFocus); nx = 210; }
+      ctx.fillStyle = L.ink; ctx.font = "600 34px Poppins, sans-serif"; ctx.fillText("Prof.ª Kelly Rodrigues", nx, 1564);
+      ctx.fillStyle = L.muted; ctx.font = "400 28px Poppins, sans-serif"; ctx.fillText(handle, nx, 1602);
+      logoBadge(ctx, W - 90 - 76, 1534, 76, null);
+      return;
+    }
+
+    // pergunta (figurinha)
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, C.bgTop); g.addColorStop(1, C.bgEnd);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    // formas do cartão de visita
-    ctx.globalAlpha = 0.5; ctx.fillStyle = C.shape;
-    ctx.beginPath(); ctx.ellipse(W + 40, 120, 420, 300, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(-80, H - 120, 460, 300, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 1;
-    // coração tracejado
-    ctx.save(); ctx.strokeStyle = C.lilac; ctx.globalAlpha = 0.7; ctx.lineWidth = 4; ctx.setLineDash([12, 12]); ctx.lineCap = "round";
-    ctx.translate(820, 1580);
-    ctx.beginPath(); ctx.moveTo(-260, 120); ctx.bezierCurveTo(-170, 110, -100, 80, -40, 30); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(60, 70); ctx.bezierCurveTo(-30, 0, -30, -80, 30, -80); ctx.bezierCurveTo(50, -80, 60, -60, 60, -50); ctx.bezierCurveTo(60, -60, 70, -80, 90, -80); ctx.bezierCurveTo(150, -80, 150, 0, 60, 70); ctx.stroke();
-    ctx.restore();
-    // cabeçalho (abaixo da área da barra do Instagram)
-    const top = 270;
-    if (logoImg.complete && logoImg.naturalWidth) {
-      ctx.save(); rr(ctx, 90, top, 120, 120, 26); ctx.clip(); ctx.drawImage(logoImg, 90, top, 120, 120); ctx.restore();
-      ctx.strokeStyle = C.lilac; ctx.lineWidth = 4; rr(ctx, 90, top, 120, 120, 26); ctx.stroke();
+    ctx.globalAlpha = 0.35; ctx.fillStyle = C.shape; ctx.beginPath(); ctx.arc(W / 2, 470, 300, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+    let y = 470;
+    if (okImg(st.fotoImg)) { circlePhoto(ctx, st.fotoImg, W / 2, y, 140, C.lilac, st.fotoFocus); y += 140 + 90; }
+    else { logoBadge(ctx, W / 2 - 90, y - 90, 180, C.lilac); y += 180; }
+    tagText(ctx, st.etiqueta, W / 2, y, C.lilac, "center");
+    y += 30;
+    const { size, lines } = fitTitle(ctx, st.titulo, 880, 4, 92, 64);
+    const lh = size * 1.1; ctx.font = `800 ${size}px Poppins, sans-serif`;
+    lines.forEach((l) => { y += lh; drawRich(ctx, l, 0, y, C.white, C.lilac, "center"); });
+    if (st.texto) {
+      ctx.font = "400 42px Poppins, sans-serif"; ctx.fillStyle = C.soft; ctx.textAlign = "center";
+      wrap(ctx, String(st.texto).replace(/\*\*/g, ""), 860).slice(0, 2).forEach((l) => { y += 60; ctx.fillText(l, W / 2, y + 20); });
+      ctx.textAlign = "left"; y += 20;
     }
-    ctx.fillStyle = C.white; ctx.font = "600 38px Poppins, sans-serif"; ctx.textBaseline = "alphabetic";
-    ctx.fillText("Kelly Rodrigues", 240, top + 52);
-    ctx.fillStyle = C.lilac; ctx.font = "400 30px Poppins, sans-serif";
-    ctx.fillText("Alfabetização Digital", 240, top + 96);
-    ctx.font = "500 30px Poppins, sans-serif"; ctx.textAlign = "right"; ctx.fillText(idx + 1 + "/" + total, W - 90, top + 52); ctx.textAlign = "left";
-    // etiqueta
-    let y = 540;
-    const tag = String(st.etiqueta || "Dica do dia").toUpperCase();
-    ctx.font = "600 34px Poppins, sans-serif";
-    const tw = ctx.measureText(tag).width + 60;
-    ctx.fillStyle = C.lilac; rr(ctx, 90, y, tw, 66, 33); ctx.fill();
-    ctx.fillStyle = C.bgMid; ctx.fillText(tag, 120, y + 45);
-    y += 140;
-    // título (encolhe se precisar)
-    let size = 96, lines;
-    const maxLines = st.figurinha ? 3 : 4;
-    for (;;) { ctx.font = `700 ${size}px Poppins, sans-serif`; lines = wrap(ctx, st.titulo, 900); if (lines.length <= maxLines || size <= 64) break; size -= 6; }
-    ctx.fillStyle = C.white; const lh = size * 1.12;
-    lines.forEach((l) => { y += lh; ctx.fillText(l, 90, y); });
-    y += 50;
-    // texto
-    const limit = st.figurinha ? 1250 : 1490;
-    let ts = 50, tl, tlh;
-    for (;;) { ctx.font = `400 ${ts}px Poppins, sans-serif`; tl = wrap(ctx, st.texto, 900); tlh = ts * 1.42; if (y + tl.length * tlh <= limit || ts <= 32) break; ts -= 2; }
-    ctx.fillStyle = C.soft;
-    tl.forEach((l) => { y += tlh; ctx.fillText(l, 90, y); });
-    // espaço para figurinha (sempre acima do rodapé)
-    if (st.figurinha) {
-      const bh = 200, by = Math.min(Math.max(y + 50, 1260), 1310);
-      ctx.save(); ctx.setLineDash([14, 12]); ctx.strokeStyle = C.lilac; ctx.lineWidth = 4; rr(ctx, 90, by, 900, bh, 36); ctx.stroke(); ctx.restore();
-      ctx.fillStyle = C.lilac; ctx.font = "500 30px Poppins, sans-serif"; ctx.fillText("ESPAÇO PARA A FIGURINHA", 130, by + 62);
-      ctx.fillStyle = C.white; ctx.font = "600 40px Poppins, sans-serif";
-      wrap(ctx, st.figurinha, 820).slice(0, 2).forEach((l, i) => ctx.fillText(l, 130, by + 122 + i * 52));
-    }
-    // rodapé (acima da área de resposta do Instagram)
-    ctx.fillStyle = C.white; ctx.font = "600 40px Poppins, sans-serif"; ctx.fillText(handle, 90, 1580);
-    ctx.fillStyle = C.lilac; ctx.font = "400 30px Poppins, sans-serif"; ctx.fillText("Descomplicando as tecnologias digitais", 90, 1628);
+    // espaço da figurinha
+    const by = Math.min(Math.max(y + 70, 1150), 1260), bw = 780, bh = 220, bx = (W - bw) / 2;
+    ctx.fillStyle = "rgba(255,255,255,0.10)"; rr(ctx, bx, by, bw, bh, 40); ctx.fill();
+    ctx.strokeStyle = "rgba(205,180,219,0.55)"; ctx.lineWidth = 3; rr(ctx, bx, by, bw, bh, 40); ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.fillStyle = C.lilac; ctx.font = "600 26px Poppins, sans-serif"; if ("letterSpacing" in ctx) ctx.letterSpacing = "3px";
+    ctx.fillText("COLOQUE A FIGURINHA AQUI", W / 2, by + 70); if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+    ctx.fillStyle = C.white; ctx.font = "600 38px Poppins, sans-serif";
+    wrap(ctx, st.figurinha, 700).slice(0, 2).forEach((l, i) => ctx.fillText(l, W / 2, by + 130 + i * 48));
+    // rodapé
+    ctx.fillStyle = C.white; ctx.font = "600 34px Poppins, sans-serif"; ctx.fillText(handle, W / 2, 1590);
+    ctx.fillStyle = C.lilac; ctx.font = "500 26px Poppins, sans-serif"; ctx.fillText(counter, W / 2, 1632);
+    ctx.textAlign = "left";
   }
+
+  /* foto da professora (fica salva só neste navegador, reduzida) */
+  let userPhoto = null;
+  function setUserPhoto(url, persist) {
+    if (!url) { userPhoto = null; $("#s-foto-rm").hidden = true; try { localStorage.removeItem("ig-assist:foto"); } catch {} return Promise.resolve(); }
+    return new Promise((res) => {
+      const im = new Image();
+      im.onload = () => {
+        let src = url;
+        if (persist) {
+          const k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight));
+          const c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+          src = c.toDataURL("image/jpeg", 0.85); store.set("foto", src);
+        }
+        const small = new Image(); small.onload = () => { userPhoto = small; $("#s-foto-rm").hidden = false; res(); }; small.src = src;
+      };
+      im.onerror = () => { toast("Não deu para abrir essa foto. Tente um JPG ou PNG."); res(); };
+      im.src = url;
+    });
+  }
+  const savedFoto = store.get("foto", null);
+  const fotoReady = savedFoto ? setUserPhoto(savedFoto, false) : Promise.resolve();
+  const cleanStories = (list) => list.map(({ fotoImg, heroImg, ...rest }) => rest);
+  function rerenderStories() {
+    const out = $("#r-stories"); const cur = out._data; if (cur) renderStories(out, cur, out._example);
+  }
+  $("#s-foto").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    await setUserPhoto(URL.createObjectURL(f), true); rerenderStories();
+  });
+  $("#s-foto-rm").addEventListener("click", () => { setUserPhoto(null); $("#s-foto").value = ""; rerenderStories(); });
+
   let downloadsP = null;
   const getDownloads = () => downloadsP ||= (window.claude && window.claude.use ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null));
   async function saveCanvas(cv, name) {
@@ -594,6 +743,7 @@ input[type="date"], input[type="time"] { font: inherit; color: var(--fg); backgr
     catch (e) { if (e && e.code !== "cancelled" && e.code !== "declined") toast("Não deu para salvar a imagem."); return false; }
   }
   function renderStories(out, data, example) {
+    out._data = data; out._example = example;
     const list = (Array.isArray(data?.stories) ? data.stories : []).slice(0, 5);
     const dateISO = data.data || $("#s-data").value || todayISO();
     const handle = (readProfile().handle || "@alfabetizacaodigitall").replace(/^@?/, "@");
@@ -609,12 +759,13 @@ input[type="date"], input[type="time"] { font: inherit; color: var(--fg); backgr
         <div class="field"><label for="st-f-${i}">Figurinha (enquete, pergunta, quiz…)</label><input type="text" id="st-f-${i}" data-k="figurinha" value="${esc(s.figurinha || "")}"></div>
         <div class="actions"><button class="btn primary small" type="button" data-save>Baixar imagem</button></div>
       </article>`).join("")}</div>`;
-    ensureFonts().then(() => {
+    Promise.all([ensureFonts(), fotoReady]).then(() => {
+      list.forEach((s) => { if (data._fixedPhotos) return; s.fotoImg = userPhoto || undefined; s.heroImg = userPhoto || undefined; });
       $$(".story", out).forEach((card) => {
         const i = Number(card.dataset.i), cv = $("canvas", card);
         const redraw = () => drawStory(cv, list[i], i, list.length, handle);
         redraw();
-        $$("[data-k]", card).forEach((el) => el.addEventListener("input", () => { list[i][el.dataset.k] = el.value; redraw(); if (!example) store.set("stories-" + dateISO, { data: dateISO, stories: list }); }));
+        $$("[data-k]", card).forEach((el) => el.addEventListener("input", () => { list[i][el.dataset.k] = el.value; redraw(); if (!example) store.set("stories-" + dateISO, { data: dateISO, stories: cleanStories(list) }); }));
         $("[data-save]", card).onclick = () => saveCanvas(cv, `story-${dateISO}-${String(list[i].horario || i + 1).replace(":", "h")}.png`);
       });
     });
@@ -634,7 +785,7 @@ Responda só com JSON: {"stories":[{"horario":"08:30","etiqueta":"Dica do dia","
     ask("stories", prompt, (out, data) => {
       (data.stories || []).forEach((s, i) => { if (times[i]) s.horario = times[i]; });
       data.data = dateISO;
-      store.set("stories-" + dateISO, data);
+      store.set("stories-" + dateISO, { data: dateISO, stories: cleanStories(data.stories || []) });
       renderStories(out, data, false);
     });
   });

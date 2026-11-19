@@ -1,37 +1,37 @@
 [
  {"data":"2026-11-19","tema":"Passo a passo: enviar sua localização no WhatsApp","stories":[
-  {"horario":"08:30","etiqueta":"Passo a passo","titulo":"Sabe mandar sua localização pelo WhatsApp?","texto":"É útil para encontrar alguém, pedir um carro ou avisar a família onde você está. Hoje eu te ensino em 3 passos.","figurinha":"Enquete: Já sei / Quero aprender"},
-  {"horario":"12:30","etiqueta":"Passo 1, 2 e 3","titulo":"Clipe, Localização, Enviar","texto":"1. Abra a conversa e toque no clipe 📎 (ou no +).\n2. Toque em Localização.\n3. Escolha Enviar sua localização atual.","figurinha":""},
-  {"horario":"19:30","etiqueta":"Convite","titulo":"Conseguiu? Me conta!","texto":"Mande uma localização para alguém da família hoje para treinar. Se travar em algum passo, me escreve aqui.","figurinha":"Caixa de perguntas: Em qual passo você travou?"}
+  {"horario":"08:30","etiqueta":"Passo a passo","titulo":"Mande sua **localização** pelo WhatsApp","texto":"Hoje eu te ensino em 3 passos simples.","figurinha":""},
+  {"horario":"12:30","etiqueta":"Como fazer","titulo":"É só seguir a ordem","texto":"1. Abra a conversa e toque no clipe (ou no +)\n2. Toque em Localização\n3. Escolha Enviar localização atual","figurinha":""},
+  {"horario":"19:30","etiqueta":"Sua vez","titulo":"Conseguiu fazer?","texto":"Treine mandando para alguém da família.","figurinha":"Enquete: Consegui! / Travei"}
  ]},
  {"data":"2026-11-20","tema":"Mito ou verdade sobre celular","stories":[
-  {"horario":"08:30","etiqueta":"Mito ou verdade","titulo":"Deixar a bateria zerar faz bem?","texto":"Muita gente espera o celular desligar sozinho antes de carregar. Será que isso ajuda a bateria?","figurinha":"Quiz: Mito / Verdade"},
-  {"horario":"12:30","etiqueta":"Resposta","titulo":"Mito! Não precisa zerar a bateria","texto":"As baterias de hoje preferem cargas no meio do caminho. Pode carregar quando quiser, sem esperar acabar.","figurinha":""},
-  {"horario":"19:30","etiqueta":"Mito ou verdade","titulo":"Wi-Fi público é seguro para o banco?","texto":"Pense na rede aberta da praça, do shopping ou da rodoviária. Responda aqui e amanhã eu explico.","figurinha":"Quiz: Seguro / Não é seguro"}
+  {"horario":"08:30","etiqueta":"Mito ou verdade","titulo":"Precisa deixar a bateria **zerar**?","texto":"Muita gente acredita. Mas será que faz bem?","figurinha":""},
+  {"horario":"12:30","etiqueta":"Resposta","titulo":"Mito! Pode carregar quando quiser","texto":"As baterias de hoje preferem cargas no meio do caminho. Esperar zerar não ajuda em nada.","figurinha":""},
+  {"horario":"19:30","etiqueta":"Quiz","titulo":"Wi-Fi público é seguro para usar o banco?","texto":"Responda. Amanhã eu explico.","figurinha":"Quiz: Seguro / Não é seguro"}
  ]},
- {"data":"2026-11-21","tema":"Bastidores e resposta do quiz","stories":[
-  {"horario":"08:30","etiqueta":"Resposta","titulo":"Wi-Fi público: evite usar o banco","texto":"Em rede aberta, outras pessoas podem tentar ver o que passa por ela. Para banco e compras, use os dados móveis do celular.","figurinha":""},
-  {"horario":"12:30","etiqueta":"Bastidores","titulo":"A pergunta que mais ouço em aula","texto":"\"Professora, e se eu apertar errado e estragar o celular?\" Calma: quase tudo tem volta. Errar faz parte de aprender.","figurinha":"Controle deslizante: Quanto medo você tem de apertar errado? 😅"},
-  {"horario":"19:30","etiqueta":"Convite","titulo":"Qual é o seu maior medo no celular?","texto":"Me conta sem vergonha. As respostas viram dicas aqui nos stories.","figurinha":"Caixa de perguntas: Tenho medo de…"}
+ {"data":"2026-11-21","tema":"Resposta do quiz + bastidores","stories":[
+  {"horario":"08:30","etiqueta":"Resposta do quiz","titulo":"Banco no Wi-Fi público? **Evite.**","texto":"Rede aberta não é lugar para senha.","figurinha":""},
+  {"horario":"12:30","etiqueta":"Faça assim","titulo":"Na rua, use os dados do celular","texto":"1. Desligue o Wi-Fi antes de abrir o banco\n2. Use os dados móveis (4G/5G)\n3. Religue o Wi-Fi só em redes que você conhece","figurinha":""},
+  {"horario":"19:30","etiqueta":"Conta pra mim","titulo":"Qual é o seu maior medo no celular?","texto":"As respostas viram dicas aqui.","figurinha":"Caixa de perguntas: Tenho medo de…"}
  ]},
  {"data":"2026-11-22","tema":"Convite e reflexão: nunca é tarde","stories":[
-  {"horario":"08:30","etiqueta":"Bom domingo","titulo":"Nunca é tarde para aprender","texto":"Ninguém nasce sabendo usar celular. Quem aprende hoje com 30, 60 ou 80 anos está fazendo uma coisa corajosa.","figurinha":""},
-  {"horario":"12:30","etiqueta":"Reflexão","titulo":"O que você já aprendeu sozinho?","texto":"Mandar áudio, fazer videochamada, usar o Pix… Cada conquista conta. Compartilha a sua!","figurinha":"Caixa de perguntas: Já aprendi a…"},
-  {"horario":"19:30","etiqueta":"Semana que vem","titulo":"Nesta semana: celular mais fácil e seguro","texto":"Segunda tem dica de letra maior na tela, terça tem alerta de golpes da Black Friday. Ative as notificações para não perder.","figurinha":"Figurinha de lembrete: Dicas da semana"}
+  {"horario":"08:30","etiqueta":"Bom domingo","titulo":"Nunca é **tarde** para aprender","texto":"Com 30, 60 ou 80 anos: aprender tecnologia é um ato de coragem.","figurinha":""},
+  {"horario":"12:30","etiqueta":"Nesta semana","titulo":"O que vem por aí","texto":"1. Segunda: letra maior na tela\n2. Terça: golpes da Black Friday\n3. Quarta: você escolhe a próxima dica","figurinha":""},
+  {"horario":"19:30","etiqueta":"Conta pra mim","titulo":"O que você já aprendeu sozinho?","texto":"Toda conquista conta.","figurinha":"Caixa de perguntas: Já aprendi a…"}
  ]},
  {"data":"2026-11-23","tema":"Dica rápida: letra maior na tela","stories":[
-  {"horario":"08:30","etiqueta":"Dica do dia","titulo":"Letra pequena demais no celular?","texto":"Dá para aumentar o tamanho das letras em todo o celular, sem precisar de óculos ou de zoom toda hora.","figurinha":"Enquete: Preciso disso! / Já uso letra grande"},
-  {"horario":"12:30","etiqueta":"Passo a passo","titulo":"Configurações › Tela › Tamanho da fonte","texto":"No Android: Configurações › Tela › Tamanho da fonte.\nNo iPhone: Ajustes › Tela e Brilho › Tamanho do Texto.\nArraste até ficar confortável.","figurinha":""},
-  {"horario":"19:30","etiqueta":"Desafio","titulo":"Mude hoje e me mostre!","texto":"Aumente a letra e mande um print para mim. Se os nomes no seu celular forem diferentes, me pergunte aqui.","figurinha":"Caixa de perguntas: Não achei a opção…"}
+  {"horario":"08:30","etiqueta":"Dica do dia","titulo":"Letra **pequena** demais no celular?","texto":"Dá para aumentar em todo o aparelho, sem zoom.","figurinha":""},
+  {"horario":"12:30","etiqueta":"Como fazer","titulo":"Aumente a letra em 1 minuto","texto":"1. Android: Configurações › Tela › Tamanho da fonte\n2. iPhone: Ajustes › Tela e Brilho › Tamanho do Texto\n3. Arraste até ficar confortável","figurinha":""},
+  {"horario":"19:30","etiqueta":"Sua vez","titulo":"Achou a opção no seu celular?","texto":"Se os nomes forem diferentes, me pergunte.","figurinha":"Enquete: Achei! / Não achei"}
  ]},
  {"data":"2026-11-24","tema":"Alerta: golpes da Black Friday","stories":[
-  {"horario":"08:30","etiqueta":"Alerta","titulo":"Black Friday chegando: cuidado com golpes","texto":"Nesta época aparecem lojas falsas e mensagens com preços bons demais. Hoje eu mostro como se proteger.","figurinha":"Enquete: Já vi oferta suspeita / Ainda não"},
-  {"horario":"12:30","etiqueta":"Sinais de golpe","titulo":"Desconfie destes 3 sinais","texto":"1. Preço muito abaixo do normal.\n2. Pagamento só por Pix para pessoa física.\n3. Link recebido por mensagem, com pressa para comprar.","figurinha":""},
-  {"horario":"19:30","etiqueta":"Proteja-se","titulo":"Na dúvida, digite o site você mesmo","texto":"Não clique no link da mensagem. Abra o navegador e digite o endereço da loja que você conhece. Mande para quem você ama.","figurinha":"Quiz: Clicar no link da mensagem? Sim / Não"}
+  {"horario":"08:30","etiqueta":"Alerta","titulo":"Black Friday: cuidado com **golpes**","texto":"Lojas falsas e ofertas boas demais aparecem nesta época.","figurinha":""},
+  {"horario":"12:30","etiqueta":"Sinais de golpe","titulo":"Desconfie quando aparecer","texto":"1. Preço muito abaixo do normal\n2. Pix só para pessoa física\n3. Link por mensagem com pressa para comprar","figurinha":""},
+  {"horario":"19:30","etiqueta":"Teste rápido","titulo":"Clicar no link da oferta que chegou por mensagem?","texto":"Na dúvida, digite o site da loja você mesmo.","figurinha":"Quiz: Clico / Não clico"}
  ]},
  {"data":"2026-11-25","tema":"Enquete: o que você quer aprender","stories":[
-  {"horario":"08:30","etiqueta":"Enquete","titulo":"Você escolhe a próxima dica!","texto":"Quero preparar conteúdos para o que você realmente precisa. Vote nos próximos stories.","figurinha":"Enquete: WhatsApp / Bancos e Pix"},
-  {"horario":"12:30","etiqueta":"Enquete","titulo":"E qual destes te ajudaria mais?","texto":"Pense no que você faz todo dia e ainda pede ajuda para alguém.","figurinha":"Enquete: Fotos e vídeos / Apps do governo"},
-  {"horario":"19:30","etiqueta":"Caixa de perguntas","titulo":"Não estava na lista? Me conta!","texto":"Escreva o que você quer aprender no celular ou no computador. Toda pergunta é bem-vinda.","figurinha":"Caixa de perguntas: Quero aprender a…"}
+  {"horario":"08:30","etiqueta":"Você escolhe","titulo":"A próxima dica é **sua**","texto":"Vote nos próximos stories.","figurinha":""},
+  {"horario":"12:30","etiqueta":"Enquete","titulo":"O que te ajudaria mais?","texto":"Pense no que você ainda pede ajuda para fazer.","figurinha":"Enquete: WhatsApp / Bancos e Pix"},
+  {"horario":"19:30","etiqueta":"Conta pra mim","titulo":"Não estava na lista?","texto":"Escreva o que você quer aprender.","figurinha":"Caixa de perguntas: Quero aprender a…"}
  ]}
 ]
