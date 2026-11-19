@@ -561,18 +561,20 @@ input[type="date"], input[type="time"] { font: inherit; color: var(--fg); backgr
     y += 140;
     // título (encolhe se precisar)
     let size = 96, lines;
-    do { ctx.font = `700 ${size}px Poppins, sans-serif`; lines = wrap(ctx, st.titulo, 900); size -= 6; } while (lines.length > 4 && size > 60);
-    ctx.fillStyle = C.white; const lh = (size + 6) * 1.12;
+    const maxLines = st.figurinha ? 3 : 4;
+    for (;;) { ctx.font = `700 ${size}px Poppins, sans-serif`; lines = wrap(ctx, st.titulo, 900); if (lines.length <= maxLines || size <= 64) break; size -= 6; }
+    ctx.fillStyle = C.white; const lh = size * 1.12;
     lines.forEach((l) => { y += lh; ctx.fillText(l, 90, y); });
     y += 50;
     // texto
-    let ts = 50, tl;
-    do { ctx.font = `400 ${ts}px Poppins, sans-serif`; tl = wrap(ctx, st.texto, 900); ts -= 3; } while (tl.length * ts * 1.4 > (st.figurinha ? 1250 : 1480) - y && ts > 32);
-    ctx.fillStyle = C.soft; const tlh = (ts + 3) * 1.42;
+    const limit = st.figurinha ? 1250 : 1490;
+    let ts = 50, tl, tlh;
+    for (;;) { ctx.font = `400 ${ts}px Poppins, sans-serif`; tl = wrap(ctx, st.texto, 900); tlh = ts * 1.42; if (y + tl.length * tlh <= limit || ts <= 32) break; ts -= 2; }
+    ctx.fillStyle = C.soft;
     tl.forEach((l) => { y += tlh; ctx.fillText(l, 90, y); });
-    // espaço para figurinha
+    // espaço para figurinha (sempre acima do rodapé)
     if (st.figurinha) {
-      const by = Math.max(y + 60, 1260), bh = 210;
+      const bh = 200, by = Math.min(Math.max(y + 50, 1260), 1310);
       ctx.save(); ctx.setLineDash([14, 12]); ctx.strokeStyle = C.lilac; ctx.lineWidth = 4; rr(ctx, 90, by, 900, bh, 36); ctx.stroke(); ctx.restore();
       ctx.fillStyle = C.lilac; ctx.font = "500 30px Poppins, sans-serif"; ctx.fillText("ESPAÇO PARA A FIGURINHA", 130, by + 62);
       ctx.fillStyle = C.white; ctx.font = "600 40px Poppins, sans-serif";
