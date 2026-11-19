@@ -156,6 +156,18 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .preview-img { max-width: 100%; max-height: 160px; border-radius: 8px; object-fit: cover; }
 .unavailable { padding: 12px 14px; border-radius: 10px; background: var(--sunken); font-size: 0.88rem; color: var(--muted); }
 
+/* Stories */
+input[type="date"], input[type="time"] { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; }
+.times { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.story-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.story canvas { width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 12px; display: block; background: var(--brand); }
+.story .when { font-family: var(--font-mono); font-weight: 500; font-size: 0.9rem; color: var(--accent); }
+.story .field input, .story .field textarea { font-size: 0.86rem; padding: 7px 9px; }
+.story .field textarea { min-height: 64px; }
+.story .field label { font-size: 0.78rem; }
+.timeline { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.88rem; color: var(--muted); }
+.timeline b { color: var(--fg); font-family: var(--font-mono); font-weight: 500; }
+
 @media (max-width: 960px) {
   .desk { grid-template-columns: minmax(0, 1fr); }
 }
@@ -174,7 +186,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
     <div class="txt">
       <span class="by">Kelly Rodrigues · Alfabetização Digital</span>
       <h1>Assistente de Instagram</h1>
-      <p class="sub">Descomplicando as tecnologias digitais: legendas, hashtags, calendário, respostas e bio no seu tom de voz.</p>
+      <p class="sub">Descomplicando as tecnologias digitais: stories do dia, legendas, hashtags, calendário, respostas e bio no seu tom de voz.</p>
     </div>
     <svg class="heart" width="120" height="70" viewBox="0 0 120 70" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round"><path d="M4 64 C 30 60, 44 50, 58 36"/><path d="M84 38 C 70 26, 70 8, 84 8 C 92 8, 96 14, 96 18 C 96 14, 100 8, 108 8 C 122 8, 122 26, 96 46 Z"/></svg>
   </header>
@@ -207,7 +219,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 
   <div class="studio">
     <nav class="tools" role="tablist" aria-label="Ferramentas">
-      <button role="tab" id="tab-legenda" aria-selected="true" data-tab="legenda"><span>Legendas</span><small>3 versões para o post</small></button>
+      <button role="tab" id="tab-stories" aria-selected="false" data-tab="stories"><span>Stories do dia</span><small>imagens prontas + horários</small></button>
+      <button role="tab" id="tab-legenda" aria-selected="false" data-tab="legenda"><span>Legendas</span><small>3 versões para o post</small></button>
       <button role="tab" id="tab-hashtags" aria-selected="false" data-tab="hashtags"><span>Hashtags</span><small>até 30, por alcance</small></button>
       <button role="tab" id="tab-calendario" aria-selected="false" data-tab="calendario"><span>Calendário</span><small>ideias para a semana</small></button>
       <button role="tab" id="tab-responder" aria-selected="false" data-tab="responder"><span>Responder</span><small>comentários e DMs</small></button>
@@ -215,6 +228,28 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
     </nav>
 
     <main>
+      <!-- STORIES -->
+      <section class="desk" data-pane="stories" hidden>
+        <form class="panel" id="f-stories">
+          <h2>Stories do dia</h2>
+          <div class="field"><label for="s-data">Dia</label><input type="date" id="s-data"></div>
+          <div class="field"><label for="s-tema">Tema do dia</label>
+            <textarea id="s-tema"></textarea>
+            <span class="hint" id="s-tema-hint"></span></div>
+          <div class="field"><span class="label">Quantos stories</span>
+            <div class="seg">
+              <input type="radio" name="s-qtd" id="sq3" value="3" checked><label for="sq3">3</label>
+              <input type="radio" name="s-qtd" id="sq4" value="4"><label for="sq4">4</label>
+              <input type="radio" name="s-qtd" id="sq5" value="5"><label for="sq5">5</label>
+            </div></div>
+          <div class="field"><span class="label">Horários de publicação</span>
+            <div class="times" id="s-times"></div>
+            <span class="hint">Sugestão geral para o Brasil. Os seus melhores horários estão no app do Instagram, em Painel profissional › Público › Horários mais ativos. Ajuste aqui e eles ficam salvos.</span></div>
+          <div class="actions"><button class="btn primary" type="submit">Criar stories do dia</button></div>
+        </form>
+        <div class="results" id="r-stories"></div>
+      </section>
+
       <!-- LEGENDA -->
       <section class="desk" data-pane="legenda">
         <form class="panel" id="f-legenda">
@@ -375,7 +410,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
     store.set("tab", name);
   }
   $$("nav.tools button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
-  showTab(store.get("tab", "legenda"));
+  showTab(store.get("tab", "stories"));
 
   /* ---------- toast + copiar ---------- */
   let toastT;
@@ -439,6 +474,168 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
   const radio = (name) => ($(`input[name="${name}"]:checked`) || {}).value || "";
   const need = (el, msg) => { if (!el.value.trim()) { el.focus(); toast(msg); return false; } return true; };
   const head = (title, example) => `<div class="res-head"><h2>${esc(title)}</h2>${example ? '<span class="badge-ex">Exemplo — gere o seu</span>' : ""}</div>`;
+
+  /* ---------- STORIES ---------- */
+  const TEMAS = [
+    "Domingo: convite e reflexão (ex.: 'nunca é tarde para aprender', chamada para as aulas da semana)",
+    "Segunda: dica rápida da semana (um recurso do celular que facilita a vida)",
+    "Terça: alerta de golpe (como reconhecer e o que fazer)",
+    "Quarta: enquete e caixa de perguntas (o que o público quer aprender)",
+    "Quinta: passo a passo simples (ex.: mandar localização, salvar contato, fazer videochamada)",
+    "Sexta: mito ou verdade sobre tecnologia (quiz)",
+    "Sábado: bastidores das aulas ou conquista de um aluno",
+  ];
+  const DEFAULT_TIMES = { 3: ["08:30", "12:30", "19:30"], 4: ["08:30", "12:30", "18:30", "21:00"], 5: ["08:00", "11:30", "14:00", "18:30", "21:00"] };
+  const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const weekday = (iso) => new Date(iso + "T12:00:00").getDay();
+  const DIAS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+  $("#s-data").value = todayISO();
+  function paintTemaHint() {
+    const t = TEMAS[weekday($("#s-data").value || todayISO())];
+    const k = t.indexOf(": "), dia = t.slice(0, k), desc = t.slice(k + 2);
+    $("#s-tema").placeholder = desc;
+    $("#s-tema-hint").textContent = "Deixe em branco para usar o tema de " + dia.toLowerCase() + ": " + desc.split(" (")[0] + ".";
+  }
+  $("#s-data").addEventListener("change", paintTemaHint); paintTemaHint();
+  function paintTimes() {
+    const n = Number(radio("s-qtd"));
+    const saved = store.get("times-" + n, DEFAULT_TIMES[n]);
+    $("#s-times").innerHTML = saved.map((t, i) => `<input type="time" id="s-time-${i}" value="${esc(t)}" aria-label="Horário do story ${i + 1}">`).join("");
+    $$("#s-times input").forEach((el) => el.addEventListener("change", () => store.set("times-" + n, readTimes())));
+  }
+  const readTimes = () => $$("#s-times input").map((el) => el.value || "");
+  $$('input[name="s-qtd"]').forEach((r) => r.addEventListener("change", paintTimes)); paintTimes();
+
+  /* desenho 1080x1920 na identidade visual */
+  const C = { bgTop: "#6f2880", bgMid: "#561269", bgEnd: "#2a0833", shape: "#8b5299", lilac: "#cdb4db", white: "#ffffff", soft: "#ecdff3" };
+  const logoImg = $("header.top .logo");
+  let fontsReady = null;
+  const ensureFonts = () => fontsReady ||= Promise.all(["400 52px Poppins", "600 40px Poppins", "700 92px Poppins"].map((f) => document.fonts.load(f).catch(() => null))).then(() => (logoImg.complete ? null : new Promise((r) => { logoImg.onload = logoImg.onerror = r; })));
+  function wrap(ctx, text, maxW) {
+    const out = [];
+    String(text || "").split("\n").forEach((para) => {
+      let line = "";
+      para.split(/\s+/).filter(Boolean).forEach((w) => {
+        const test = line ? line + " " + w : w;
+        if (ctx.measureText(test).width > maxW && line) { out.push(line); line = w; } else line = test;
+      });
+      out.push(line);
+    });
+    return out;
+  }
+  function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function drawStory(cv, st, idx, total, handle) {
+    const W = 1080, H = 1920, ctx = cv.getContext("2d");
+    cv.width = W; cv.height = H;
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, C.bgTop); g.addColorStop(0.55, C.bgMid); g.addColorStop(1, C.bgEnd);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // formas do cartão de visita
+    ctx.globalAlpha = 0.5; ctx.fillStyle = C.shape;
+    ctx.beginPath(); ctx.ellipse(W + 40, 120, 420, 300, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-80, H - 120, 460, 300, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+    // coração tracejado
+    ctx.save(); ctx.strokeStyle = C.lilac; ctx.globalAlpha = 0.7; ctx.lineWidth = 4; ctx.setLineDash([12, 12]); ctx.lineCap = "round";
+    ctx.translate(820, 1580);
+    ctx.beginPath(); ctx.moveTo(-260, 120); ctx.bezierCurveTo(-170, 110, -100, 80, -40, 30); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(60, 70); ctx.bezierCurveTo(-30, 0, -30, -80, 30, -80); ctx.bezierCurveTo(50, -80, 60, -60, 60, -50); ctx.bezierCurveTo(60, -60, 70, -80, 90, -80); ctx.bezierCurveTo(150, -80, 150, 0, 60, 70); ctx.stroke();
+    ctx.restore();
+    // cabeçalho (abaixo da área da barra do Instagram)
+    const top = 270;
+    if (logoImg.complete && logoImg.naturalWidth) {
+      ctx.save(); rr(ctx, 90, top, 120, 120, 26); ctx.clip(); ctx.drawImage(logoImg, 90, top, 120, 120); ctx.restore();
+      ctx.strokeStyle = C.lilac; ctx.lineWidth = 4; rr(ctx, 90, top, 120, 120, 26); ctx.stroke();
+    }
+    ctx.fillStyle = C.white; ctx.font = "600 38px Poppins, sans-serif"; ctx.textBaseline = "alphabetic";
+    ctx.fillText("Kelly Rodrigues", 240, top + 52);
+    ctx.fillStyle = C.lilac; ctx.font = "400 30px Poppins, sans-serif";
+    ctx.fillText("Alfabetização Digital", 240, top + 96);
+    ctx.font = "500 30px Poppins, sans-serif"; ctx.textAlign = "right"; ctx.fillText(idx + 1 + "/" + total, W - 90, top + 52); ctx.textAlign = "left";
+    // etiqueta
+    let y = 540;
+    const tag = String(st.etiqueta || "Dica do dia").toUpperCase();
+    ctx.font = "600 34px Poppins, sans-serif";
+    const tw = ctx.measureText(tag).width + 60;
+    ctx.fillStyle = C.lilac; rr(ctx, 90, y, tw, 66, 33); ctx.fill();
+    ctx.fillStyle = C.bgMid; ctx.fillText(tag, 120, y + 45);
+    y += 140;
+    // título (encolhe se precisar)
+    let size = 96, lines;
+    do { ctx.font = `700 ${size}px Poppins, sans-serif`; lines = wrap(ctx, st.titulo, 900); size -= 6; } while (lines.length > 4 && size > 60);
+    ctx.fillStyle = C.white; const lh = (size + 6) * 1.12;
+    lines.forEach((l) => { y += lh; ctx.fillText(l, 90, y); });
+    y += 50;
+    // texto
+    let ts = 50, tl;
+    do { ctx.font = `400 ${ts}px Poppins, sans-serif`; tl = wrap(ctx, st.texto, 900); ts -= 3; } while (tl.length * ts * 1.4 > (st.figurinha ? 1250 : 1480) - y && ts > 32);
+    ctx.fillStyle = C.soft; const tlh = (ts + 3) * 1.42;
+    tl.forEach((l) => { y += tlh; ctx.fillText(l, 90, y); });
+    // espaço para figurinha
+    if (st.figurinha) {
+      const by = Math.max(y + 60, 1260), bh = 210;
+      ctx.save(); ctx.setLineDash([14, 12]); ctx.strokeStyle = C.lilac; ctx.lineWidth = 4; rr(ctx, 90, by, 900, bh, 36); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = C.lilac; ctx.font = "500 30px Poppins, sans-serif"; ctx.fillText("ESPAÇO PARA A FIGURINHA", 130, by + 62);
+      ctx.fillStyle = C.white; ctx.font = "600 40px Poppins, sans-serif";
+      wrap(ctx, st.figurinha, 820).slice(0, 2).forEach((l, i) => ctx.fillText(l, 130, by + 122 + i * 52));
+    }
+    // rodapé (acima da área de resposta do Instagram)
+    ctx.fillStyle = C.white; ctx.font = "600 40px Poppins, sans-serif"; ctx.fillText(handle, 90, 1580);
+    ctx.fillStyle = C.lilac; ctx.font = "400 30px Poppins, sans-serif"; ctx.fillText("Descomplicando as tecnologias digitais", 90, 1628);
+  }
+  let downloadsP = null;
+  const getDownloads = () => downloadsP ||= (window.claude && window.claude.use ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null));
+  async function saveCanvas(cv, name) {
+    const dl = await getDownloads();
+    if (!dl) { toast("Para baixar, abra a página no claude.ai. Ou toque e segure na imagem para salvar."); return false; }
+    const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
+    try { const r = await dl.save({ filename: name, data: blob }); if (r.status === "saved") toast("Imagem salva"); return true; }
+    catch (e) { if (e && e.code !== "cancelled" && e.code !== "declined") toast("Não deu para salvar a imagem."); return false; }
+  }
+  function renderStories(out, data, example) {
+    const list = (Array.isArray(data?.stories) ? data.stories : []).slice(0, 5);
+    const dateISO = data.data || $("#s-data").value || todayISO();
+    const handle = (readProfile().handle || "@alfabetizacaodigitall").replace(/^@?/, "@");
+    const dd = dateISO.split("-").reverse().join("/");
+    out.innerHTML = head("Stories de " + DIAS[weekday(dateISO)] + ", " + dd, example) +
+      `<div class="timeline">${list.map((s, i) => `<span><b>${esc(s.horario || "")}</b> story ${i + 1}</span>`).join("")}</div>
+       <div class="actions"><button class="btn ghost small" type="button" id="s-all">Baixar todas as imagens</button></div>
+       <div class="story-grid">${list.map((s, i) => `<article class="card story" data-i="${i}">
+        <div class="meta"><span class="when">${esc(s.horario || "")}</span><span class="label">${esc(s.etiqueta || "")}</span></div>
+        <canvas width="1080" height="1920" role="img" aria-label="Story ${i + 1}: ${esc(s.titulo)}"></canvas>
+        <div class="field"><label for="st-t-${i}">Título</label><input type="text" id="st-t-${i}" data-k="titulo" value="${esc(s.titulo)}"></div>
+        <div class="field"><label for="st-x-${i}">Texto</label><textarea id="st-x-${i}" data-k="texto">${esc(s.texto)}</textarea></div>
+        <div class="field"><label for="st-f-${i}">Figurinha (enquete, pergunta, quiz…)</label><input type="text" id="st-f-${i}" data-k="figurinha" value="${esc(s.figurinha || "")}"></div>
+        <div class="actions"><button class="btn primary small" type="button" data-save>Baixar imagem</button></div>
+      </article>`).join("")}</div>`;
+    ensureFonts().then(() => {
+      $$(".story", out).forEach((card) => {
+        const i = Number(card.dataset.i), cv = $("canvas", card);
+        const redraw = () => drawStory(cv, list[i], i, list.length, handle);
+        redraw();
+        $$("[data-k]", card).forEach((el) => el.addEventListener("input", () => { list[i][el.dataset.k] = el.value; redraw(); if (!example) store.set("stories-" + dateISO, { data: dateISO, stories: list }); }));
+        $("[data-save]", card).onclick = () => saveCanvas(cv, `story-${dateISO}-${String(list[i].horario || i + 1).replace(":", "h")}.png`);
+      });
+    });
+    $("#s-all", out).onclick = async () => { for (const card of $$(".story", out)) { const i = Number(card.dataset.i); const ok = await saveCanvas($("canvas", card), `story-${dateISO}-${String(list[i].horario || i + 1).replace(":", "h")}.png`); if (!ok) break; } };
+  }
+  $("#f-stories").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const dateISO = $("#s-data").value || todayISO();
+    const times = readTimes();
+    const tema = $("#s-tema").value.trim() || TEMAS[weekday(dateISO)];
+    const prompt = `TAREFA: crie a sequência de stories do Instagram para ${DIAS[weekday(dateISO)]}, ${dateISO.split("-").reverse().join("/")}.
+Tema do dia: ${tema}
+Quantidade: ${times.length} stories, um para cada horário: ${times.join(", ")}.
+Os stories formam uma sequência ao longo do dia: o primeiro abre o assunto, os do meio aprofundam e pedem interação, o último faz um convite (seguir, mandar dúvida, salvar, chamar na DM).
+Regras: linguagem simples para quem tem pouca familiaridade com tecnologia. Título com no máximo 8 palavras. Texto com no máximo 35 palavras. Pelo menos dois stories devem ter figurinha interativa (enquete com as 2 opções, caixa de perguntas, quiz com opções ou controle deslizante). "etiqueta" é uma palavra ou duas que classifica o story (ex.: Dica do dia, Alerta, Enquete, Passo 1, Mito ou verdade, Bastidores).
+Responda só com JSON: {"stories":[{"horario":"08:30","etiqueta":"Dica do dia","titulo":"...","texto":"...","figurinha":"Enquete: Sim / Ainda não (ou vazio)"}]}`;
+    ask("stories", prompt, (out, data) => {
+      (data.stories || []).forEach((s, i) => { if (times[i]) s.horario = times[i]; });
+      data.data = dateISO;
+      store.set("stories-" + dateISO, data);
+      renderStories(out, data, false);
+    });
+  });
 
   /* ---------- LEGENDA ---------- */
   const FOLD = 125; // o Instagram mostra ~125 caracteres antes do "mais"
@@ -592,6 +789,13 @@ Responda só com JSON: {"bios":[{"texto":"...","porque":"..."}]}`;
   });
 
   /* ---------- exemplos iniciais (marcados) ---------- */
+  const savedToday = store.get("stories-" + todayISO(), null);
+  if (savedToday && Array.isArray(savedToday.stories)) renderStories($("#r-stories"), savedToday, false);
+  else renderStories($("#r-stories"), { data: todayISO(), stories: [
+    { horario: "08:30", etiqueta: "Alerta", titulo: "Pix urgente por mensagem? Pare.", texto: "Golpistas fingem ser um parente com número novo. Antes de pagar, ligue para o número antigo da pessoa.", figurinha: "" },
+    { horario: "12:30", etiqueta: "Enquete", titulo: "Você já recebeu uma mensagem assim?", texto: "Conta pra gente. Sua resposta ajuda a escolher o próximo vídeo.", figurinha: "Enquete: Já recebi / Nunca recebi" },
+    { horario: "19:30", etiqueta: "Convite", titulo: "Tem dúvida sobre golpes no celular?", texto: "Manda aqui que eu respondo nos stories de amanhã, com passo a passo.", figurinha: "Caixa de perguntas: Qual é a sua dúvida?" },
+  ] }, true);
   renderLegenda($("#r-legenda"), {
     legendas: [
       { estilo: "Gancho com pergunta", texto: "Chegou mensagem de um número novo dizendo que é seu filho pedindo dinheiro? Pare antes de responder. 📱\n\nO golpe do \"troquei de número\" é um dos mais comuns no WhatsApp. Antes de qualquer Pix, ligue para o número antigo da pessoa ou faça uma pergunta que só ela saberia responder.\n\nVocê já recebeu uma mensagem assim? Conta aqui nos comentários." },
