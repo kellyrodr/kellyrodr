@@ -212,6 +212,7 @@ input[type="date"], input[type="time"] { font: inherit; color: var(--fg); backgr
           <option>Educativo e acolhedor</option>
         </select>
       </div>
+      <div class="field"><label for="p-site">Site</label><input type="text" id="p-site" placeholder="krdescomplica.com.br"></div>
       <div class="field full"><label for="p-extra">Evitar ou sempre incluir</label><input type="text" id="p-extra" placeholder="Ex.: linguagem simples, sem termos técnicos; explicar passo a passo"></div>
       <p class="hint muted full">Fica salvo só neste navegador e entra em todos os pedidos.</p>
     </div>
@@ -353,7 +354,7 @@ input[type="date"], input[type="time"] { font: inherit; color: var(--fg); backgr
           <div class="field"><label for="b-oferta">O que você oferece ou faz?</label>
             <textarea id="b-oferta" placeholder="Dicas simples para usar celular, internet e redes sociais com segurança"></textarea></div>
           <div class="field"><label for="b-cta">Para onde o link leva?</label>
-            <input type="text" id="b-cta" placeholder="Ex.: inscrições, WhatsApp, materiais gratuitos"></div>
+            <input type="text" id="b-cta" value="Site krdescomplica.com.br" placeholder="Ex.: inscrições, WhatsApp, materiais gratuitos"></div>
           <p class="hint muted">A bio do Instagram tem limite de 150 caracteres.</p>
           <div class="actions"><button class="btn primary" type="submit">Criar bios</button></div>
         </form>
@@ -377,9 +378,9 @@ input[type="date"], input[type="time"] { font: inherit; color: var(--fg); backgr
   };
 
   /* ---------- perfil ---------- */
-  const PF = ["handle", "nicho", "publico", "tom", "extra"];
+  const PF = ["handle", "nicho", "publico", "tom", "site", "extra"];
   const profile = store.get("profile", null);
-  const DEFAULTS = { handle: "@alfabetizacaodigitall", nicho: "Alfabetização digital (professora de tecnologia educacional)" };
+  const DEFAULTS = { handle: "@alfabetizacaodigitall", nicho: "Alfabetização digital (professora de tecnologia educacional)", site: "krdescomplica.com.br" };
   if (profile) PF.forEach((k) => { if (profile[k] != null) $("#p-" + k).value = profile[k]; });
   Object.entries(DEFAULTS).forEach(([k, v]) => { if (!$("#p-" + k).value.trim()) $("#p-" + k).value = v; });
   if (!profile || !profile.publico) $("#profile").open = true;
@@ -402,6 +403,7 @@ input[type="date"], input[type="time"] { font: inherit; color: var(--fg); backgr
       "- Nicho/assunto: " + (p.nicho || "(não informado)"),
       "- Público: " + (p.publico || "(não informado)"),
       "- Tom de voz: " + p.tom,
+      p.site ? "- Site (pode ser citado nas chamadas para ação): " + p.site : "",
       p.extra ? "- Regras do perfil: " + p.extra : "",
     ].filter(Boolean).join("\n");
   }
@@ -746,7 +748,8 @@ input[type="date"], input[type="time"] { font: inherit; color: var(--fg); backgr
     out._data = data; out._example = example;
     const list = (Array.isArray(data?.stories) ? data.stories : []).slice(0, 5);
     const dateISO = data.data || $("#s-data").value || todayISO();
-    const handle = (readProfile().handle || "@alfabetizacaodigitall").replace(/^@?/, "@");
+    const pf = readProfile();
+    const handle = (pf.handle || "@alfabetizacaodigitall").replace(/^@?/, "@") + (pf.site ? "  ·  " + pf.site.replace(/^https?:\/\//, "").replace(/\/$/, "") : "");
     const dd = dateISO.split("-").reverse().join("/");
     out.innerHTML = head("Stories de " + DIAS[weekday(dateISO)] + ", " + dd, example) +
       `<div class="timeline">${list.map((s, i) => `<span><b>${esc(s.horario || "")}</b> story ${i + 1}</span>`).join("")}</div>
