@@ -1,0 +1,9 @@
+[
+ {"data":"2026-12-03","tema":"Lançamento do site krdescomplica.com.br","stories":[
+  {"horario":"08:30","etiqueta":"Novidade","titulo":"Hoje é dia de **lançamento**!","texto":"Agora eu tenho um site: krdescomplica.com.br","figurinha":""},
+  {"horario":"11:00","etiqueta":"Como acessar","titulo":"Entre no site em 3 passos","texto":"1. Abra o navegador (Chrome ou Safari)\n2. Toque na barra lá em cima\n3. Digite krdescomplica.com.br e toque em Ir","figurinha":""},
+  {"horario":"12:30","etiqueta":"Visite agora","titulo":"Toque no link e conheça","texto":"É só tocar na figurinha abaixo.","figurinha":"Link: krdescomplica.com.br"},
+  {"horario":"18:30","etiqueta":"Dica de ouro","titulo":"Deixe o site na tela do celular","texto":"1. Android: no Chrome, toque em ⋮ › Adicionar à tela inicial\n2. iPhone: no Safari, toque em Compartilhar › Adicionar à Tela de Início\n3. Pronto: vira um ícone, igual a um app","figurinha":""},
+  {"horario":"21:00","etiqueta":"Conta pra mim","titulo":"Já visitou o site?","texto":"Sua opinião me ajuda a melhorar.","figurinha":"Enquete: Já visitei! / Vou visitar agora"}
+ ]}
+]
